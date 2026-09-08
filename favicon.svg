@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-    <rect class="badge" width="128" height="128" rx="26" />
-    <path class="mark" d="M20 32H56V44H32V57H52V69H32V96H20V32Z" />
-    <path class="mark" d="M64 32H76V57L94 32H109L87 62L110 96H95L76 68V96H64V32Z" />
-    <style>
-        .badge { fill: #8a5e12; }
-        .mark { fill: #faf9f6; }
-        @media (prefers-color-scheme: dark) {
-            .badge { fill: #d4a843; }
-            .mark { fill: #18181b; }
-        }
-    </style>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect class="badge" width="128" height="128" rx="26"/><g class="mark" fill="none" stroke-width="9" stroke-linejoin="round"><path d="M29 37C22.5 37 19 42 19 49V91"/><path d="M9 57H30"/><path d="M36 88H56"/><path d="M66 37V91"/><path d="M66 72L84 54"/><path d="M73 65L85 91"/><path d="M97 91V64Q97 55 106 55Q115 55 115 64V91"/></g><style>.badge{fill:#8a5e12}.mark{stroke:#faf9f6}@media(prefers-color-scheme:dark){.badge{fill:#d4a843}.mark{stroke:#18181b}}</style></svg>
