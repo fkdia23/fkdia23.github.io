@@ -1,0 +1,716 @@
+<!DOCTYPE html><html dir="ltr" lang="fr" class="scroll-smooth"> <head><meta charset="UTF-8"><!-- Couleurs du thème choisi par PUBLIC_THEME (src/utils/theme.ts) --><style data-theme-palette="ambre">:root,html[data-theme="light"]{--background:#faf9f6;--foreground:#1c1b19;--accent:#8a5e12;--muted:#efece4;--muted-foreground:#6b6a63;--border:#e3e0d7;--primary:#8a5e12;--primary-foreground:#faf9f6;--logo-badge:#8a5e12;--logo-mark:#faf9f6}html[data-theme="dark"]{--background:#18181b;--foreground:#e8e6e1;--accent:#d4a843;--muted:#27272a;--muted-foreground:#a1a09a;--border:#3a3a40;--primary:#d4a843;--primary-foreground:#18181b;--logo-badge:#d4a843;--logo-mark:#18181b}</style><meta name="viewport" content="width=device-width"><link rel="icon" href="/favicon.ico?v=5d1f06f2" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5d1f06f2"><link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5d1f06f2"><link rel="canonical" href="https://fkdia23.github.io/posts/kaggle-aimo-numinamath/"><meta name="generator" content="Astro v5.16.6"><!-- General Meta Tags --><title>AIMO 1 (Kaggle) : comment NuminaMath a gagné avec un LLM de 7B qui exécute son propre code | Franklin KN</title><meta name="title" content="AIMO 1 (Kaggle) : comment NuminaMath a gagné avec un LLM de 7B qui exécute son propre code | Franklin KN"><meta name="description" content="Analyse de la solution gagnante de l'AI Mathematical Olympiad Progress Prize 1 : fine-tuning en deux étapes de DeepSeekMath 7B, raisonnement avec exécution de Python (TIR) et vote majoritaire SC-TIR — 29/50 sur 2×T4.
+"><meta name="author" content="Franklin KANA NGUEDIA"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph (WhatsApp, LinkedIn, Facebook…) --><meta property="og:type" content="article"><meta property="og:site_name" content="Franklin KN"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="AIMO 1 (Kaggle) : comment NuminaMath a gagné avec un LLM de 7B qui exécute son propre code | Franklin KN"><meta property="og:description" content="Analyse de la solution gagnante de l'AI Mathematical Olympiad Progress Prize 1 : fine-tuning en deux étapes de DeepSeekMath 7B, raisonnement avec exécution de Python (TIR) et vote majoritaire SC-TIR — 29/50 sur 2×T4.
+"><meta property="og:url" content="https://fkdia23.github.io/posts/kaggle-aimo-numinamath/"><meta property="og:image" content="https://fkdia23.github.io/posts/kaggle-aimo-numinamath/og.jpg"><meta property="og:image:alt" content="AIMO 1 (Kaggle) : comment NuminaMath a gagné avec un LLM de 7B qui exécute son propre code"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><!-- Article Published/Modified time --><meta property="article:published_time" content="2026-10-04T09:00:00.000Z"><meta property="article:modified_time" content="2026-10-04T09:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://fkdia23.github.io/posts/kaggle-aimo-numinamath/"><meta name="twitter:title" content="AIMO 1 (Kaggle) : comment NuminaMath a gagné avec un LLM de 7B qui exécute son propre code | Franklin KN"><meta name="twitter:description" content="Analyse de la solution gagnante de l'AI Mathematical Olympiad Progress Prize 1 : fine-tuning en deux étapes de DeepSeekMath 7B, raisonnement avec exécution de Python (TIR) et vote majoritaire SC-TIR — 29/50 sur 2×T4.
+"><meta name="twitter:image" content="https://fkdia23.github.io/posts/kaggle-aimo-numinamath/og.jpg"><meta name="twitter:image:alt" content="AIMO 1 (Kaggle) : comment NuminaMath a gagné avec un LLM de 7B qui exécute son propre code"><!-- Google JSON-LD Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AIMO 1 (Kaggle) : comment NuminaMath a gagné avec un LLM de 7B qui exécute son propre code | Franklin KN","image":"https://fkdia23.github.io/posts/kaggle-aimo-numinamath/og.jpg","datePublished":"2026-10-04T09:00:00.000Z","dateModified":"2026-10-04T09:00:00.000Z","inLanguage":"fr","author":[{"@type":"Person","name":"Franklin KANA NGUEDIA","url":"https://www.linkedin.com/in/franklin-kana-nguedia"}]}</script><!-- Enable RSS feed auto-discovery  --><!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery --><link rel="alternate" type="application/rss+xml" title="Franklin KN" href="https://fkdia23.github.io/rss.xml"><meta name="theme-color" content=""><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.QW52Ox2j.js"></script><script src="/toggle-theme.js"></script><link rel="stylesheet" href="/_astro/_path_.DEAfBKH-.css">
+<style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media(prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}[data-astro-transition-scope]{animation:none!important}}
+:where([data-astro-image]){object-fit:var(--fit);object-position:var(--pos);height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}
+</style><style>[data-astro-transition-scope="astro-spgivpee-1"] { view-transition-name: aimo-1-kaggle-comment-numina-math-a-gagne-avec-un-llm-de-7-b-qui-execute-son-propre-code; }@layer astro { ::view-transition-old(aimo-1-kaggle-comment-numina-math-a-gagne-avec-un-llm-de-7-b-qui-execute-son-propre-code) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(aimo-1-kaggle-comment-numina-math-a-gagne-avec-un-llm-de-7-b-qui-execute-son-propre-code) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(aimo-1-kaggle-comment-numina-math-a-gagne-avec-un-llm-de-7-b-qui-execute-son-propre-code) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(aimo-1-kaggle-comment-numina-math-a-gagne-avec-un-llm-de-7-b-qui-execute-son-propre-code) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-2"] { view-transition-name: kaggle; }@layer astro { ::view-transition-old(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-3"] { view-transition-name: llm; }@layer astro { ::view-transition-old(llm) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(llm) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(llm) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(llm) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-4"] { view-transition-name: fine-tuning; }@layer astro { ::view-transition-old(fine-tuning) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(fine-tuning) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(fine-tuning) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(fine-tuning) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-5"] { view-transition-name: tool-use; }@layer astro { ::view-transition-old(tool-use) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(tool-use) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(tool-use) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(tool-use) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body>  <!--
+  Header centré sur la colonne du contenu (comme sebastianraschka.com) :
+  1. [Franklin KN]  [réseaux]  |  [thème recherche archives]  [FR | EN]
+  2. [Posts  <tracks…>  Tags  À propos]
+  Quand les onglets dépassent, ils défilent : un fondu et une flèche signalent
+  ceux qui sont cachés (clic = défilement). Sur mobile, les réseaux passent
+  dans le pied de page. Le bouton de thème reste unique : toggle-theme.js
+  cible #theme-btn.
+--><header class="border-b border-border"> <a id="skip-to-content" href="#main-content" class="absolute start-16 -top-full z-50 rounded-md bg-background px-3 py-2 text-accent shadow transition-all focus:top-4"> Aller au contenu </a> <div class="mx-auto max-w-app px-4 pt-4"> <div class="flex items-center gap-x-2"> <a href="/" class="py-1 text-[1.45rem] leading-none font-normal tracking-[-0.03em] whitespace-nowrap sm:text-[1.625rem]" aria-label="Franklin KN, accueil"> Franklin<span class="text-accent"> KN</span> </a> <ul class="ms-2 hidden items-center gap-0.5 sm:flex" aria-label="Réseaux"> <li> <a href="https://github.com/fkdia23" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur GitHub" aria-label="Franklin KN sur GitHub" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg> </a> </li><li> <a href="https://www.linkedin.com/in/franklin-kana-nguedia" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur LinkedIn" aria-label="Franklin KN sur LinkedIn" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> </a> </li><li> <a href="https://huggingface.co/fknguedia" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur Hugging Face" aria-label="Franklin KN sur Hugging Face" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-hugging-face"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5.2 15.2a8 8 0 1 1 13.6 0" /><path d="M9 9.5v.01" /><path d="M15 9.5v.01" /><path d="M9.5 13a3 3 0 0 0 5 0" /><path d="M4 15.5c1 -1 2.5 -1 3.2 .2l1.3 2.3a1.7 1.7 0 0 1 -2.9 1.7l-2.1 -2.6a1.2 1.2 0 0 1 .5 -1.6z" /><path d="M20 15.5c-1 -1 -2.5 -1 -3.2 .2l-1.3 2.3a1.7 1.7 0 0 0 2.9 1.7l2.1 -2.6a1.2 1.2 0 0 0 -.5 -1.6z" /><path d="M9.5 19.6a8 8 0 0 0 5 0" /></svg> </a> </li><li> <a href="mailto:fknguedia@gmail.com" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Écrire à Franklin KN" aria-label="Écrire à Franklin KN"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-mail"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" /><path d="M3 7l9 6l9 -6" /></svg> </a> </li> </ul> <span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span> <div class="ms-auto flex items-center gap-0.5 sm:ms-0"> <button id="theme-btn" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75] relative" title="Mode clair / sombre" aria-label="auto" aria-live="polite"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg> </button> <a href="/search/" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" aria-label="Rechercher" title="Rechercher"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg> </a> <a href="/archives/" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" aria-label="Archives" title="Archives"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-archive"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> </a> <!-- Langue : la page équivalente dans l'autre langue --> <ul class="ms-1.5 flex items-center rounded-md border border-border p-0.5 text-xs font-semibold" aria-label="Langue"> <li> <span class="block rounded bg-muted px-1.5 py-0.5 text-foreground uppercase" aria-current="true" title="Français"> fr </span> </li><li> <a href="/en/posts/" hreflang="en" lang="en" title="English" class="block rounded px-1.5 py-0.5 text-muted-foreground uppercase transition-colors hover:text-foreground"> en </a> </li> </ul> </div> </div> <div class="relative"> <button type="button" data-nav-prev hidden class="absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&#38;>svg]:size-4 start-0" aria-label="Onglets précédents" title="Onglets précédents"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> </button> <nav id="nav-menu" aria-label="Navigation principale" class="nav-scroll -mx-1 mt-1 overflow-x-auto" data-nav-scroll> <ul class="flex w-max items-center gap-x-5 px-1 pt-1.5 pb-3 text-[0.95rem]"> <li> <a href="/posts/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground active-nav" aria-current="page"> Posts </a> </li><li> <a href="/knowledge/llm-from-scratch/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM From Scratch </a> </li><li> <a href="/knowledge/llm-reasoning/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM Reasoning </a> </li><li> <a href="/knowledge/llm-post-training/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM Post-Training </a> </li><li> <a href="/tags/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> Tags </a> </li><li> <a href="/about/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> À propos </a> </li> </ul> </nav> <button type="button" data-nav-next hidden class="absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&#38;>svg]:size-4 end-0" aria-label="Onglets suivants" title="Onglets suivants"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </button> </div> </div> </header> <script type="module">function f(){const e=document.querySelector("[data-nav-scroll]");if(!e)return;const o=document.querySelector("[data-nav-prev]"),n=document.querySelector("[data-nav-next]"),r=()=>{const d=e.scrollWidth-e.clientWidth,l=e.scrollLeft>2,i=e.scrollLeft<d-2;e.dataset.fade=[l&&"left",i&&"right"].filter(Boolean).join(" "),o&&(o.hidden=!l),n&&(n.hidden=!i)},s=e.querySelector('[aria-current="page"]');s&&e.scrollWidth>e.clientWidth&&(e.scrollLeft=s.offsetLeft-(e.clientWidth-s.offsetWidth)/2),r();const c=new AbortController,{signal:t}=c,a=()=>Math.max(120,e.clientWidth*.6);o?.addEventListener("click",()=>e.scrollBy({left:-a(),behavior:"smooth"}),{signal:t}),n?.addEventListener("click",()=>e.scrollBy({left:a(),behavior:"smooth"}),{signal:t}),e.addEventListener("scroll",r,{passive:!0,signal:t}),window.addEventListener("resize",r,{passive:!0,signal:t}),document.addEventListener("astro:before-swap",()=>c.abort(),{once:!0,signal:t})}document.addEventListener("astro:page-load",f);</script> <div class="mx-auto flex w-full max-w-app items-center justify-start px-2"><a id="back-button" href="/" class="group inline-block hover:text-accent focus-outline mt-8 mb-2 flex hover:text-foreground/75"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg><span>Retour</span></a></div><script type="module">function o(){const t=document.querySelector("#back-button"),e=sessionStorage.getItem("backUrl");e&&t&&(t.href=e)}document.addEventListener("astro:page-load",o);o();</script> <main id="main-content" class="mx-auto w-full max-w-app px-4 pb-12" data-pagefind-body>  <figure class="overflow-hidden rounded-lg border border-border bg-muted"> <img src="/_astro/aimo-sc-tir.D1dlRN0z_dH7xy.webp" srcset="/_astro/aimo-sc-tir.D1dlRN0z_46b0G.webp 640w, /_astro/aimo-sc-tir.D1dlRN0z_lf2WU.webp 960w, /_astro/aimo-sc-tir.D1dlRN0z_WlYut.webp 1280w" alt="Schéma SC-TIR : 48 candidats, 4 tours d'exécution de code Python, puis vote majoritaire sur la réponse" sizes="(min-width: 768px) 736px, 100vw" loading="eager" decoding="async" fetchpriority="auto" style="--fit: cover; --pos: center;" data-astro-image="constrained" width="1600" height="900" class="w-full"> </figure>  <p class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"> <a href="/posts/?categorie=kaggle" class="font-semibold tracking-wide text-accent uppercase hover:underline"> Kaggle </a>  </p> <h1 class="mt-3 inline-block text-[2rem] leading-[1.12] font-bold tracking-tight sm:text-[2.75rem]" data-astro-transition-scope="astro-spgivpee-1"> AIMO 1 (Kaggle) : comment NuminaMath a gagné avec un LLM de 7B qui exécute son propre code </h1> <p class="mt-4 text-lg leading-relaxed text-muted-foreground sm:text-xl"> Analyse de la solution gagnante de l&#39;AI Mathematical Olympiad Progress Prize 1 : fine-tuning en deux étapes de DeepSeekMath 7B, raisonnement avec exécution de Python (TIR) et vote majoritaire SC-TIR — 29/50 sur 2×T4.
+ </p> <div class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1"> <div class="flex items-center opacity-80 gap-x-2"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 min-w-[1.375rem]"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M7 14h.013" /><path d="M10.01 14h.005" /><path d="M13.01 14h.005" /><path d="M16.015 14h.005" /><path d="M13.015 17h.005" /><path d="M7.01 17h.005" /><path d="M10.01 17h.005" /></svg>  <time class="text-sm sm:text-base" datetime="2026-10-04T09:00:00.000Z">4 oct. 2026</time> </div>  <span aria-hidden="true" class="text-muted-foreground">
+·
+</span> <span class="text-sm text-muted-foreground"> 7 min de lecture </span>  </div> <div class="mt-5 flex flex-wrap gap-2"> <a href="https://www.kaggle.com/competitions/ai-mathematical-olympiad-prize" target="_blank" rel="noopener noreferrer" class="btn btn-secondary py-1.5"> Kaggle <span aria-hidden="true">↗</span> </a> </div>  <details class="group mt-6 rounded-md border border-border bg-muted/30 px-4 py-3 min-[1340px]:hidden"> <summary class="cursor-pointer list-none text-sm font-semibold tracking-wide text-foreground uppercase select-none"> Sur cette page </summary> <div class="mt-3"> <nav aria-label="Sommaire" data-pagefind-ignore class="toc text-sm"><ul class="space-y-1 border-s border-border"><li style="--toc-indent:0rem"><a href="#1-la-compétition-en-bref" data-toc-link="1-la-compétition-en-bref" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">1. La compétition en bref</a></li><li style="--toc-indent:0rem"><a href="#2-le-podium--deux-recettes-comparées" data-toc-link="2-le-podium--deux-recettes-comparées" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">2. Le podium : deux recettes comparées</a></li><li style="--toc-indent:1.5rem"><a href="#1ʳᵉ-place--numina-2950" data-toc-link="1ʳᵉ-place--numina-2950" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">1ʳᵉ place — Numina (29/50)</a></li><li style="--toc-indent:1.5rem"><a href="#2ᵉ-place--cmu_math-2250" data-toc-link="2ᵉ-place--cmu_math-2250" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">2ᵉ place — CMU_MATH (22/50)</a></li><li style="--toc-indent:0rem"><a href="#3-étape-1--apprendre-à-raisonner-chain-of-thought" data-toc-link="3-étape-1--apprendre-à-raisonner-chain-of-thought" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3. Étape 1 — apprendre à raisonner (Chain of Thought)</a></li><li style="--toc-indent:0rem"><a href="#4-étape-2--apprendre-à-utiliser-python-tool-integrated-reasoning" data-toc-link="4-étape-2--apprendre-à-utiliser-python-tool-integrated-reasoning" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4. Étape 2 — apprendre à utiliser Python (Tool-Integrated Reasoning)</a></li><li style="--toc-indent:0rem"><a href="#5-linférence--sc-tir-la-vraie-arme-secrète" data-toc-link="5-linférence--sc-tir-la-vraie-arme-secrète" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">5. L’inférence : SC-TIR, la vraie arme secrète</a></li><li style="--toc-indent:0rem"><a href="#6-valider-sans-sur-apprendre-le-leaderboard-public" data-toc-link="6-valider-sans-sur-apprendre-le-leaderboard-public" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">6. Valider sans sur-apprendre le leaderboard public</a></li><li style="--toc-indent:0rem"><a href="#7-ce-qui-na-pas-marché-et-cest-instructif" data-toc-link="7-ce-qui-na-pas-marché-et-cest-instructif" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">7. Ce qui n’a pas marché (et c’est instructif)</a></li><li style="--toc-indent:0rem"><a href="#8-ce-que-jen-retiens-pour-mes-projets" data-toc-link="8-ce-que-jen-retiens-pour-mes-projets" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">8. Ce que j’en retiens pour mes projets</a></li><li style="--toc-indent:0rem"><a href="#9-pour-aller-plus-loin" data-toc-link="9-pour-aller-plus-loin" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">9. Pour aller plus loin</a></li><li style="--toc-indent:0rem"><a href="#sources" data-toc-link="sources" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Sources</a></li></ul></nav> </div> </details> <div class="relative"> <article id="article" class="app-prose mx-auto mt-8 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"> <div class="callout callout-note" data-callout="note">
+<p class="callout-title">Note</p>
+<p>Je n’ai pas participé à cette compétition. Ce post décortique la solution
+gagnante publiée par l’équipe Numina, à partir de leurs propres sources
+(liens en fin d’article), et ce que j’en retiens pour mes projets.</p>
+</div>
+<p><strong>En bref :</strong> un modèle de <strong>7 milliards de paramètres</strong>, fine-tuné en deux
+étapes pour <strong>raisonner en écrivant et en exécutant du Python</strong>, puis interrogé
+<strong>48 fois en parallèle</strong> avec un vote majoritaire. Résultat : <strong>29 problèmes
+résolus sur 50</strong> sur le leaderboard privé, avec deux GPU T4 et 9 heures de calcul.</p>
+<h2 id="1-la-compétition-en-bref">1. La compétition en bref</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Critère</th><th>Détail</th></tr></thead><tbody><tr><td><strong>Compétition</strong></td><td>AI Mathematical Olympiad — Progress Prize 1 (Kaggle)</td></tr><tr><td><strong>Dates</strong></td><td>1er avril → 27 juin 2024</td></tr><tr><td><strong>Participation</strong></td><td>1 161 équipes, 1 831 soumissions, 81 pays</td></tr><tr><td><strong>Tâche</strong></td><td>50 problèmes de maths par leaderboard (public / privé), niveau AMC12 à AIME, réponse <strong>entière</strong></td></tr><tr><td><strong>Contraintes</strong></td><td>1 GPU P100 <strong>ou</strong> 2 GPU T4, <strong>9 h</strong> max par soumission, 2 soumissions par jour</td></tr><tr><td><strong>Modèles autorisés</strong></td><td>open-weight, publiés avant le 23 février 2024</td></tr><tr><td><strong>Gagnant</strong></td><td>équipe <strong>Numina</strong> (avec Hugging Face) — <strong>29/50</strong>, 131 072 $</td></tr></tbody></table>
+<p>La difficulté n’est pas seulement mathématique : il faut tenir <strong>50 problèmes
+en 9 heures sur du matériel modeste</strong>. Chaque choix (taille du modèle, nombre
+d’échantillons, quantification) se paie en temps de calcul.</p>
+<h2 id="2-le-podium--deux-recettes-comparées">2. Le podium : deux recettes comparées</h2>
+<p>Les deux premières équipes partent du même modèle de base, <strong>DeepSeekMath 7B</strong>,
+mais divergent sur la façon de choisir la bonne réponse parmi plusieurs
+tentatives.</p>
+<div class="compare">
+<div data-highlight="">
+<h4 id="1ʳᵉ-place--numina-2950">1ʳᵉ place — Numina (29/50)</h4>
+<ul>
+<li><strong>Base :</strong> DeepSeekMath-Base 7B, fine-tuning <strong>complet</strong>.</li>
+<li><strong>Données :</strong> plusieurs centaines de milliers de problèmes rédigés en
+<em>Chain of Thought</em>, puis ~60 000 problèmes résolus « avec outils » par GPT-4.</li>
+<li><strong>Inférence :</strong> SC-TIR — 48 candidats, 4 tours d’exécution de code,
+<strong>vote majoritaire</strong> simple.</li>
+<li><strong>Déploiement :</strong> quantification 8 bits (AutoGPTQ) + vLLM.</li>
+</ul>
+</div>
+<div>
+<h4 id="2ᵉ-place--cmu_math-2250">2ᵉ place — CMU_MATH (22/50)</h4>
+<ul>
+<li><strong>Base :</strong> DeepSeek-Math-7B-RL, deux modèles fine-tunés.</li>
+<li><strong>Données :</strong> 2 600 problèmes (AMC, AIME, Odyssey-Math), 64 solutions par
+problème générées par GPT-4o et DeepSeek-Coder-V2 → 41 160 solutions
+correctes.</li>
+<li><strong>Inférence :</strong> un <strong>modèle de récompense</strong> note chaque solution ;
+<strong>vote majoritaire pondéré</strong> par ces notes.</li>
+<li><strong>Prix :</strong> 65 536 $.</li>
+</ul>
+</div>
+</div>
+<p>Deux philosophies : Numina mise tout sur <strong>un seul modèle très bien entraîné</strong>
+et la loi du nombre ; CMU ajoute <strong>un juge</strong> (le <em>reward model</em>) pour départager
+les candidats.</p>
+<h2 id="3-étape-1--apprendre-à-raisonner-chain-of-thought">3. Étape 1 — apprendre à raisonner (Chain of Thought)</h2>
+<p>Le premier fine-tuning apprend au modèle à <strong>rédiger une solution pas à pas</strong>.
+Le jeu de données couvre des exercices de lycée jusqu’aux olympiades, et sa
+construction est un vrai travail de data engineering :</p>
+<ol>
+<li><strong>OCR</strong> des PDF d’origine ;</li>
+<li><strong>découpage</strong> en paires problème / solution ;</li>
+<li><strong>traduction</strong> en anglais ;</li>
+<li><strong>réalignement</strong> des solutions au format <em>Chain of Thought</em> ;</li>
+<li><strong>normalisation</strong> de la réponse finale.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Hyperparamètre</th><th>Étape 1 (CoT)</th><th>Étape 2 (TIR)</th></tr></thead><tbody><tr><td>Learning rate</td><td>2.0e-5</td><td>2.0e-5</td></tr><tr><td>Batch total</td><td>32</td><td>32</td></tr><tr><td>Longueur de séquence</td><td>2 048</td><td>1 024</td></tr><tr><td>Époques</td><td>3</td><td>4</td></tr><tr><td>Scheduler</td><td>cosine, warmup 0.0</td><td>cosine, warmup 0.1</td></tr></tbody></table>
+<p>Côté infrastructure : <strong>fine-tuning complet</strong> (pas de LoRA), <em>gradient
+checkpointing</em>, DeepSpeed ZeRO-3 et le <code>SFTTrainer</code> de TRL avec <em>packing</em>.
+D’après le dépôt du projet, l’entraînement prend <strong>une dizaine d’heures sur un
+nœud de 8 × H100</strong>.</p>
+<h2 id="4-étape-2--apprendre-à-utiliser-python-tool-integrated-reasoning">4. Étape 2 — apprendre à utiliser Python (Tool-Integrated Reasoning)</h2>
+<p>La deuxième étape change tout : le modèle n’est plus seulement rédacteur, il
+<strong>délègue les calculs à Python</strong>. Chaque solution alterne raisonnement, code et
+sortie d’exécution (format ToRA). Pour la construire, l’équipe a sélectionné
+<strong>~60 000 problèmes à réponse numérique</strong>, fait générer des solutions par GPT-4,
+<strong>trois fois</strong>, et n’a gardé que celles qui retombent sur la bonne réponse.</p>
+<p>Voici à quoi ressemble ce format, sur un exemple simplifié de mon cru :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>Problème : combien d'entiers entre 1 et 1000 sont divisibles par 3 ou par 5 ?</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>On compte les multiples de 3 et de 5, puis on retire ceux de 15, comptés deux</span></span>
+<span class="line"><span>fois (inclusion-exclusion). Vérifions par le calcul :</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>```python</span></span>
+<span class="line"><span>print(sum(1 for n in range(1, 1001) if n % 3 == 0 or n % 5 == 0))</span></span>
+<span class="line"><span>```</span></span>
+<span class="line"><span>```output</span></span>
+<span class="line"><span>467</span></span>
+<span class="line"><span>```</span></span>
+<span class="line"><span>La réponse est 467.</span></span></code></pre>
+<div class="callout callout-important" data-callout="important">
+<p class="callout-title">Important</p>
+<p>L’idée clé : un LLM se trompe souvent en <strong>arithmétique</strong>, rarement en
+<strong>écrivant le code</strong> qui fait l’arithmétique. En confiant les calculs à
+Python, on supprime toute une classe d’erreurs.</p>
+</div>
+<p>Le gain est net sur le benchmark MATH : <strong>56,3 %</strong> pour le modèle CoT seul,
+<strong>environ 68 %</strong> pour le modèle TIR.</p>
+<h2 id="5-linférence--sc-tir-la-vraie-arme-secrète">5. L’inférence : SC-TIR, la vraie arme secrète</h2>
+<p>À l’inférence, Numina combine <strong>auto-cohérence</strong> (<em>self-consistency</em>) et
+<strong>exécution de code</strong>, sous le nom de <strong>SC-TIR</strong> :</p>
+<ol>
+<li>dupliquer le problème <strong>N = 48</strong> fois pour former un lot de prompts ;</li>
+<li>échantillonner chaque candidat jusqu’à la fin d’un bloc de code Python ;</li>
+<li><strong>exécuter</strong> chaque bloc et réinjecter la sortie — y compris les
+<em>tracebacks</em>, ce qui permet au modèle de <strong>se corriger</strong> ;</li>
+<li>recommencer <strong>M = 4</strong> fois ;</li>
+<li><strong>élaguer</strong> les candidats invalides (code incomplet, pas de réponse) ;</li>
+<li><strong>vote majoritaire</strong> sur les réponses restantes.</li>
+</ol>
+<p>En pseudo-code (simplifié, les fonctions utilitaires sont implicites) :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">from</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> collections </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">import</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> Counter</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">def</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic"> sc_tir</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">(</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA">problem</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> llm</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> run_python</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> n</span><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">48</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> m</span><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">4</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    drafts </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD"> [</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">make_prompt</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">problem</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> *</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> n          </span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># N copies du même problème</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> _ </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478"> range</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">m</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">):</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                            # M tours génération + exécution</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        drafts </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> llm</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">generate</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">drafts</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> stop</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">```output</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">        for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> i</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> text </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478"> enumerate</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">drafts</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">):</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">            code </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> last_python_block</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">text</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">            if</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> code </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">and</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> not</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> has_final_answer</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">text</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">):</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">                output </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> run_python</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">code</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">         # sortie ou traceback</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">                drafts</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">i</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> =</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> f</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">"</span><span style="--shiki-light:#1976D2;--shiki-dark:#82AAFF">{</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">text</span><span style="--shiki-light:#1976D2;--shiki-dark:#82AAFF">}</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">```output</span><span style="--shiki-light:#24292EFF;--shiki-dark:#F78C6C">\n</span><span style="--shiki-light:#1976D2;--shiki-dark:#82AAFF">{</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">output</span><span style="--shiki-light:#1976D2;--shiki-dark:#82AAFF">}</span><span style="--shiki-light:#24292EFF;--shiki-dark:#F78C6C">\n</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">```</span><span style="--shiki-light:#24292EFF;--shiki-dark:#F78C6C">\n</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">"</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    answers </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD"> [</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">extract_answer</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">d</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic"> for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> d </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> drafts</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    answers </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD"> [</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">a </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> a </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> answers </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">if</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> a </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">is</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> not</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874"> None</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">   # élagage</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    return</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> Counter</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">answers</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">most_common</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">][</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">      # vote majoritaire</span></span></code></pre>
+<p>Pour tenir dans le budget, le modèle est <strong>quantifié en 8 bits</strong> avec AutoGPTQ
+(calibré sur les données d’entraînement) et servi avec <strong>vLLM</strong> : les T4 ne
+gèrent pas le bfloat16 et leur mémoire est limitée.</p>
+<h2 id="6-valider-sans-sur-apprendre-le-leaderboard-public">6. Valider sans sur-apprendre le leaderboard public</h2>
+<p>Avec seulement 50 problèmes publics, le leaderboard est très bruité. L’équipe
+s’est donc appuyée sur <strong>quatre jeux de validation internes</strong> :</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Jeu</th><th>Taille</th><th>Rôle</th></tr></thead><tbody><tr><td>AMC (AMC12 2022-2023)</td><td>83 problèmes</td><td>proche du test caché ; ~60-65 % résolus</td></tr><tr><td>AIME (2022-2024)</td><td>90 problèmes</td><td>problèmes durs, modes d’échec</td></tr><tr><td>MATH niveau 4</td><td>754 problèmes</td><td>volume, réponses entières</td></tr><tr><td>MATH niveau 5</td><td>721 problèmes</td><td>volume, problèmes les plus durs</td></tr></tbody></table>
+<p>Même avec SC-TIR, le score varie de <strong>1 à 3 %</strong> d’une graine aléatoire à
+l’autre : sans ces jeux, impossible de savoir si une « amélioration » est réelle.</p>
+<h2 id="7-ce-qui-na-pas-marché-et-cest-instructif">7. Ce qui n’a pas marché (et c’est instructif)</h2>
+<ul>
+<li><strong>CoT seul + vote majoritaire</strong> : plafonne à 8/50 sur le leaderboard public.</li>
+<li><strong>MMOS</strong> (un seul programme Python par solution) : plafonne à 16/50 — un seul
+tour de code ne suffit pas pour les problèmes difficiles.</li>
+<li><strong>Modèles plus gros</strong> (InternLM-20B, CodeLlama-33B, Mixtral-8x7B) : trop
+lents sur 2 × T4, et DeepSeekMath 7B reste difficile à battre.</li>
+<li><strong>RL</strong> (PPO, RLOO) : pas de gain significatif.</li>
+<li><strong>KTO</strong> : un peu meilleur (27/50 en public), mais pas eu le temps de
+l’appliquer au modèle final.</li>
+<li><strong>Fusion de modèles</strong> (DARE, TIES, WARP) : régressions.</li>
+<li><strong>Cache KV statique et <code>torch.compile</code></strong> : erreurs sur les T4 de Kaggle.</li>
+</ul>
+<h2 id="8-ce-que-jen-retiens-pour-mes-projets">8. Ce que j’en retiens pour mes projets</h2>
+<ul>
+<li><strong>Les données avant la taille du modèle.</strong> Sous contrainte de calcul, un 7B
+bien entraîné l’a emporté sur des modèles bien plus gros (20B, 33B,
+Mixtral 8x7B), trop lents pour le budget.</li>
+<li><strong>Laisser l’outil calculer.</strong> C’est le principe de mon
+<a href="/posts/agent-sql-equipes-metier/">agent SQL</a> : le LLM écrit la requête, la
+base calcule. Ici, le LLM écrit le Python, l’interpréteur calcule.</li>
+<li><strong>Le budget d’inférence est un hyperparamètre.</strong> N × M règle le compromis
+entre précision et temps : il se mesure, il ne se devine pas.</li>
+<li><strong>Valider en interne, pas sur le leaderboard public.</strong> Des jeux qui imitent
+le test caché, et plusieurs graines.</li>
+<li><strong>Fine-tuning complet ou LoRA ?</strong> Numina a pu se payer un fine-tuning complet
+sur 8 × H100. Avec moins de calcul, LoRA / QLoRA avec Unsloth, comme dans mon
+<a href="/posts/llm-finetuning-domaines-metiers/">projet Qwen2.5-Coder</a>, reste la voie
+pragmatique.</li>
+</ul>
+<h2 id="9-pour-aller-plus-loin">9. Pour aller plus loin</h2>
+<ul>
+<li><strong>Code</strong> (entraînement + notebook Kaggle) :
+<a href="https://github.com/project-numina/aimo-progress-prize">https://github.com/project-numina/aimo-progress-prize</a></li>
+<li><strong>Modèle</strong> : <a href="https://huggingface.co/AI-MO/NuminaMath-7B-TIR">https://huggingface.co/AI-MO/NuminaMath-7B-TIR</a></li>
+<li><strong>Données</strong> : <a href="https://huggingface.co/datasets/AI-MO/NuminaMath-CoT">NuminaMath-CoT</a>
+(~860k problèmes) et <a href="https://huggingface.co/datasets/AI-MO/NuminaMath-TIR">NuminaMath-TIR</a>
+(~70k problèmes)</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Hugging Face — <a href="https://huggingface.co/blog/winning-aimo-progress-prize">How NuminaMath Won the 1st AIMO Progress Prize</a> (juillet 2024)</li>
+<li>AIMO — <a href="https://aimoprize.com/updates/2024-07-20-progress-prize-results">Progress Prize: July 2024 Results</a></li>
+<li>PR Newswire — <a href="https://www.prnewswire.com/news-releases/first-ai-mathematical-olympiad-progress-prize-won-by-team-numina-302202594.html">First AI Mathematical Olympiad Progress Prize Won By Team Numina</a></li>
+<li>AIhub — <a href="https://aihub.org/2024/08/19/cmu-math-teams-innovative-approach-secures-2nd-place-at-the-aimo-prize/">CMU-MATH team’s innovative approach secures 2nd place at the AIMO prize</a></li>
+<li>Fiche du modèle — <a href="https://huggingface.co/AI-MO/NuminaMath-7B-TIR">AI-MO/NuminaMath-7B-TIR</a></li>
+</ul> </article>  <aside class="absolute start-full top-0 hidden h-full ps-8 min-[1340px]:block"> <div class="sticky top-20 w-56"> <nav aria-label="Sommaire" data-pagefind-ignore class="toc text-sm"><h2 class="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Sur cette page</h2><ul class="space-y-1 border-s border-border"><li style="--toc-indent:0rem"><a href="#1-la-compétition-en-bref" data-toc-link="1-la-compétition-en-bref" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">1. La compétition en bref</a></li><li style="--toc-indent:0rem"><a href="#2-le-podium--deux-recettes-comparées" data-toc-link="2-le-podium--deux-recettes-comparées" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">2. Le podium : deux recettes comparées</a></li><li style="--toc-indent:1.5rem"><a href="#1ʳᵉ-place--numina-2950" data-toc-link="1ʳᵉ-place--numina-2950" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">1ʳᵉ place — Numina (29/50)</a></li><li style="--toc-indent:1.5rem"><a href="#2ᵉ-place--cmu_math-2250" data-toc-link="2ᵉ-place--cmu_math-2250" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">2ᵉ place — CMU_MATH (22/50)</a></li><li style="--toc-indent:0rem"><a href="#3-étape-1--apprendre-à-raisonner-chain-of-thought" data-toc-link="3-étape-1--apprendre-à-raisonner-chain-of-thought" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3. Étape 1 — apprendre à raisonner (Chain of Thought)</a></li><li style="--toc-indent:0rem"><a href="#4-étape-2--apprendre-à-utiliser-python-tool-integrated-reasoning" data-toc-link="4-étape-2--apprendre-à-utiliser-python-tool-integrated-reasoning" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4. Étape 2 — apprendre à utiliser Python (Tool-Integrated Reasoning)</a></li><li style="--toc-indent:0rem"><a href="#5-linférence--sc-tir-la-vraie-arme-secrète" data-toc-link="5-linférence--sc-tir-la-vraie-arme-secrète" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">5. L’inférence : SC-TIR, la vraie arme secrète</a></li><li style="--toc-indent:0rem"><a href="#6-valider-sans-sur-apprendre-le-leaderboard-public" data-toc-link="6-valider-sans-sur-apprendre-le-leaderboard-public" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">6. Valider sans sur-apprendre le leaderboard public</a></li><li style="--toc-indent:0rem"><a href="#7-ce-qui-na-pas-marché-et-cest-instructif" data-toc-link="7-ce-qui-na-pas-marché-et-cest-instructif" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">7. Ce qui n’a pas marché (et c’est instructif)</a></li><li style="--toc-indent:0rem"><a href="#8-ce-que-jen-retiens-pour-mes-projets" data-toc-link="8-ce-que-jen-retiens-pour-mes-projets" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">8. Ce que j’en retiens pour mes projets</a></li><li style="--toc-indent:0rem"><a href="#9-pour-aller-plus-loin" data-toc-link="9-pour-aller-plus-loin" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">9. Pour aller plus loin</a></li><li style="--toc-indent:0rem"><a href="#sources" data-toc-link="sources" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Sources</a></li></ul></nav> </div> </aside> </div> <hr class="my-8 border-border"> <a href="https://github.com/fkdia23" target="_blank" rel="noopener noreferrer" class="flex justify-baseline gap-1.5 opacity-80 hover:text-accent sm:hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg><span>code source</span></a> <ul class="mt-4 mb-8 sm:my-8"> <li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/kaggle/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-2"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Kaggle</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/llm/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-3"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>LLM</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/fine-tuning/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-4"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Fine-tuning</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/tool-use/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-5"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Tool use</span> </a> </li> </ul> <div id="btt-btn-container" class="fixed end-4 bottom-8 z-50 md:sticky md:end-auto md:float-end md:me-1 translate-y-14 opacity-0 transition duration-500"> <button data-button="back-to-top" class="group relative bg-background px-2 py-1 size-14 rounded-full shadow-xl md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg"> <span id="progress-indicator" class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"></span> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block rotate-90 md:hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span class="sr-only text-sm group-hover:text-accent md:not-sr-only"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 9l-4 -4" /><path d="M8 9l4 -4" /></svg> Haut de page </span> </button> </div> <script data-astro-rerun>
+  /** Scrolls the document to the top when
+   * the "Back to Top" button is clicked. */
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    // Attach click event handler for back-to-top button
+    backToTopBtn.addEventListener("click", () => {
+      document.body.scrollTop = 0; // For Safari
+      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    });
+
+    // Handle button visibility according to scroll position
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-14", !isVisible);
+        lastVisible = isVisible;
+      }
+    }
+
+    let ticking = false;
+    document.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+  backToTop();
+</script> <!-- <ShareLinks /> --> <!-- 
+    <hr class="my-6 border-dashed" /> --> <!-- Previous/Next Post Buttons --> <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">  <a href="/posts/travaux-ia-agents-llm" class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"> <div> <span>Post suivant</span> <div class="text-sm text-accent/85">Travaux en IA &amp; Data : agents, LLMs et fine-tuning</div> </div> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block flex-none rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </div> </main> <footer class="w-full max-w-none border-t border-border px-4 mt-auto"> <div class="flex flex-col items-center gap-3 py-6"> <!-- Réseaux : surtout utiles sur mobile, où le header ne les affiche pas --> <!-- <ul class="flex items-center gap-1" aria-label={t("nav.socials")}>
+      {
+        SOCIALS.map(social => (
+          <li>
+            <a
+              href={social.href}
+              class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground [&>svg]:size-[1.1rem] [&>svg]:stroke-[1.75]"
+              title={social.linkTitle}
+              aria-label={social.linkTitle}
+              {...(social.href.startsWith("http") && {
+                target: "_blank",
+                rel: "noopener noreferrer",
+              })}
+            >
+              <social.icon />
+            </a>
+          </li>
+        ))
+      }
+    </ul> --> <p class="flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted-foreground"> <span>© 2026 Franklin KN</span> <span aria-hidden="true">·</span> <a href="/rss.xml" class="transition-colors hover:text-foreground">RSS</a> </p> </div> </footer>  </body></html> <script data-astro-rerun>
+  /** Create a progress indicator
+   *  at the top */
+  function createProgressBar() {
+    // Create the main container div
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    // Create the progress bar div
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    // Append the progress bar to the progress container
+    progressContainer.appendChild(progressBar);
+
+    // Append the progress container to the document body or any other desired parent element
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  /** Update the progress bar
+   *  when user scrolls */
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  /** Attaches links to headings in the document,
+   *  allowing sharing of sections easily */
+  function addHeadingLinks() {
+    // Uniquement les titres de l'article (pas le sommaire ni les listes)
+    const headings = Array.from(
+      document.querySelectorAll(
+        "#article h2[id], #article h3[id], #article h4[id], #article h5[id], #article h6[id]"
+      )
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  /** Attaches copy buttons to code blocks in the document,
+   * allowing users to copy code easily. */
+  function attachCopyButtons() {
+    const isEnglish = document.documentElement.lang === "en";
+    const copyButtonLabel = isEnglish ? "Copy" : "Copier";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      // Check if --file-name-offset custom property exists
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      // Determine the top positioning class
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      // wrap codebock with relative parent element
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      // visual feedback that task is completed
+      button.innerText = isEnglish ? "Copied" : "Copié";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Sommaire dynamique : surligne la section visible
+   *  pendant le défilement (scroll-spy). */
+  function setupTableOfContents() {
+    const links = Array.from(document.querySelectorAll("[data-toc-link]"));
+    if (!links.length) return;
+
+    const headings = links
+      .map(link => document.getElementById(link.getAttribute("data-toc-link")))
+      .filter(Boolean);
+
+    let activeId = null;
+    function setActive(id) {
+      if (id === activeId) return;
+      activeId = id;
+      for (const link of links) {
+        const isActive = link.getAttribute("data-toc-link") === id;
+        link.classList.toggle("toc-active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    }
+
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        let current = headings[0]?.id ?? null;
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top <= 120) {
+            current = heading.id;
+          } else {
+            break;
+          }
+        }
+        setActive(current);
+        ticking = false;
+      });
+    }
+
+    document.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+  setupTableOfContents();
+
+  /* Go to page start after page swap */
+  document.addEventListener("astro:after-swap", () =>
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
+  );
+</script>
