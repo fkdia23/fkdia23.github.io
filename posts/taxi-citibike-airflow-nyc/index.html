@@ -252,6 +252,8 @@
 <li><strong>Citi Bike :</strong> chaque trajet indique les coordonnées GPS des stations.</li>
 <li><strong>Publication par lots :</strong> les données réelles ne sont publiées que par mois ou par année. Il faut donc simuler un flux continu, puis rapprocher les deux sources sur un même découpage géographique.</li>
 </ul>
+<p>Une fois chaque station située dans une zone de taxi, seules <strong>96 zones sur 263</strong> contiennent une station Citi Bike. La comparaison porte donc sur les trajets entre ces zones, à Manhattan, à Brooklyn et dans une partie du Queens.</p>
+<p><img alt="Carte des zones de taxi de New York avec les stations Citi Bike : 58 zones couvertes sur 69 à Manhattan, 29 sur 61 à Brooklyn, 9 sur 69 dans le Queens et aucune dans le Bronx, à Staten Island ou à Newark" loading="lazy" decoding="async" fetchpriority="auto" sizes="(min-width: 1690px) 1690px, 100vw"  data-astro-image="constrained" width="1690" height="1300" src="/_astro/couverture-zones.9zUWYoMT_Z29jCi2.webp" srcset="/_astro/couverture-zones.9zUWYoMT_1oolYX.webp 640w, /_astro/couverture-zones.9zUWYoMT_Z2hikGI.webp 750w, /_astro/couverture-zones.9zUWYoMT_1JRQzs.webp 828w, /_astro/couverture-zones.9zUWYoMT_Z1rCG6B.webp 1080w, /_astro/couverture-zones.9zUWYoMT_ZutU0q.webp 1280w, /_astro/couverture-zones.9zUWYoMT_1yJVsw.webp 1668w, /_astro/couverture-zones.9zUWYoMT_Z29jCi2.webp 1690w"></p>
 <h2 id="2-larchitecture">2. L’architecture</h2>
 <ol>
 <li><strong>Importer :</strong> au premier démarrage, un échantillon des trajets de 2019 est chargé dans PostgreSQL. DuckDB convertit les fichiers Parquet des taxis.</li>
