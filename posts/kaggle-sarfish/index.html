@@ -1,0 +1,1257 @@
+<!DOCTYPE html><html dir="ltr" lang="fr" class="scroll-smooth"> <head><meta charset="UTF-8"><!-- Couleurs du thème choisi par PUBLIC_THEME (src/utils/theme.ts) --><style data-theme-palette="ambre">:root,html[data-theme="light"]{--background:#faf9f6;--foreground:#1c1b19;--accent:#8a5e12;--muted:#efece4;--muted-foreground:#6b6a63;--border:#e3e0d7;--primary:#8a5e12;--primary-foreground:#faf9f6;--logo-badge:#8a5e12;--logo-mark:#faf9f6}html[data-theme="dark"]{--background:#18181b;--foreground:#e8e6e1;--accent:#d4a843;--muted:#27272a;--muted-foreground:#a1a09a;--border:#3a3a40;--primary:#d4a843;--primary-foreground:#18181b;--logo-badge:#d4a843;--logo-mark:#18181b}</style><meta name="viewport" content="width=device-width"><link rel="icon" href="/favicon.ico?v=5d1f06f2" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5d1f06f2"><link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5d1f06f2"><link rel="canonical" href="https://fkdia23.github.io/posts/kaggle-sarfish/"><meta name="generator" content="Astro v5.16.6"><!-- General Meta Tags --><title>SARFish (Kaggle) : détecter les navires et mesurer leur longueur sur des images radar Sentinel-1 | Franklin KN</title><meta name="title" content="SARFish (Kaggle) : détecter les navires et mesurer leur longueur sur des images radar Sentinel-1 | Franklin KN"><meta name="description" content="Deux compétitions Kaggle sur 150 scènes radar Sentinel-1 : trouver chaque objet en mer (navire, pêcheur, structure fixe) et estimer la longueur des navires. Un CenterNet EfficientNet-B4 pré-entraîné, une géométrie GRD → SLC reconstruite à 5–20 m près, et 0,679 en détection / 0,745 en longueur avec la métrique officielle.
+"><meta name="author" content="Franklin KANA NGUEDIA"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph (WhatsApp, LinkedIn, Facebook…) --><meta property="og:type" content="article"><meta property="og:site_name" content="Franklin KN"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="SARFish (Kaggle) : détecter les navires et mesurer leur longueur sur des images radar Sentinel-1 | Franklin KN"><meta property="og:description" content="Deux compétitions Kaggle sur 150 scènes radar Sentinel-1 : trouver chaque objet en mer (navire, pêcheur, structure fixe) et estimer la longueur des navires. Un CenterNet EfficientNet-B4 pré-entraîné, une géométrie GRD → SLC reconstruite à 5–20 m près, et 0,679 en détection / 0,745 en longueur avec la métrique officielle.
+"><meta property="og:url" content="https://fkdia23.github.io/posts/kaggle-sarfish/"><meta property="og:image" content="https://fkdia23.github.io/posts/kaggle-sarfish/og.jpg"><meta property="og:image:alt" content="SARFish (Kaggle) : détecter les navires et mesurer leur longueur sur des images radar Sentinel-1"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><!-- Article Published/Modified time --><meta property="article:published_time" content="2026-12-22T20:00:00.000Z"><meta property="article:modified_time" content="2026-12-22T20:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://fkdia23.github.io/posts/kaggle-sarfish/"><meta name="twitter:title" content="SARFish (Kaggle) : détecter les navires et mesurer leur longueur sur des images radar Sentinel-1 | Franklin KN"><meta name="twitter:description" content="Deux compétitions Kaggle sur 150 scènes radar Sentinel-1 : trouver chaque objet en mer (navire, pêcheur, structure fixe) et estimer la longueur des navires. Un CenterNet EfficientNet-B4 pré-entraîné, une géométrie GRD → SLC reconstruite à 5–20 m près, et 0,679 en détection / 0,745 en longueur avec la métrique officielle.
+"><meta name="twitter:image" content="https://fkdia23.github.io/posts/kaggle-sarfish/og.jpg"><meta name="twitter:image:alt" content="SARFish (Kaggle) : détecter les navires et mesurer leur longueur sur des images radar Sentinel-1"><!-- Google JSON-LD Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"SARFish (Kaggle) : détecter les navires et mesurer leur longueur sur des images radar Sentinel-1 | Franklin KN","image":"https://fkdia23.github.io/posts/kaggle-sarfish/og.jpg","datePublished":"2026-12-22T20:00:00.000Z","dateModified":"2026-12-22T20:00:00.000Z","inLanguage":"fr","author":[{"@type":"Person","name":"Franklin KANA NGUEDIA","url":"https://www.linkedin.com/in/franklin-kana-nguedia"}]}</script><!-- Enable RSS feed auto-discovery  --><!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery --><link rel="alternate" type="application/rss+xml" title="Franklin KN" href="https://fkdia23.github.io/rss.xml"><meta name="theme-color" content=""><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.QW52Ox2j.js"></script><script src="/toggle-theme.js"></script><link rel="stylesheet" href="/_astro/_path_.DFUhR9gI.css">
+<style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media(prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}[data-astro-transition-scope]{animation:none!important}}
+:where([data-astro-image]){object-fit:var(--fit);object-position:var(--pos);height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}
+</style><style>[data-astro-transition-scope="astro-spgivpee-1"] { view-transition-name: sar-fish-kaggle-detecter-les-navires-et-mesurer-leur-longueur-sur-des-images-radar-sentinel-1; }@layer astro { ::view-transition-old(sar-fish-kaggle-detecter-les-navires-et-mesurer-leur-longueur-sur-des-images-radar-sentinel-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(sar-fish-kaggle-detecter-les-navires-et-mesurer-leur-longueur-sur-des-images-radar-sentinel-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(sar-fish-kaggle-detecter-les-navires-et-mesurer-leur-longueur-sur-des-images-radar-sentinel-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(sar-fish-kaggle-detecter-les-navires-et-mesurer-leur-longueur-sur-des-images-radar-sentinel-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-2"] { view-transition-name: kaggle; }@layer astro { ::view-transition-old(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-3"] { view-transition-name: computer-vision; }@layer astro { ::view-transition-old(computer-vision) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(computer-vision) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(computer-vision) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(computer-vision) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-4"] { view-transition-name: radar-sar; }@layer astro { ::view-transition-old(radar-sar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(radar-sar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(radar-sar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(radar-sar) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-5"] { view-transition-name: detection-dobjets; }@layer astro { ::view-transition-old(detection-dobjets) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(detection-dobjets) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(detection-dobjets) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(detection-dobjets) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-6"] { view-transition-name: py-torch; }@layer astro { ::view-transition-old(py-torch) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(py-torch) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(py-torch) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(py-torch) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-6"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-6"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-6"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-6"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body>  <!--
+  Header centré sur la colonne du contenu (comme sebastianraschka.com) :
+  1. [Franklin KN]  [réseaux]  |  [thème recherche archives]  [FR | EN]
+  2. [Posts  <tracks…>  Tags  À propos]
+  Quand les onglets dépassent, ils défilent : un fondu et une flèche signalent
+  ceux qui sont cachés (clic = défilement). Sur mobile, les réseaux passent
+  dans le pied de page. Le bouton de thème reste unique : toggle-theme.js
+  cible #theme-btn.
+--><header class="border-b border-border"> <a id="skip-to-content" href="#main-content" class="absolute start-16 -top-full z-50 rounded-md bg-background px-3 py-2 text-accent shadow transition-all focus:top-4"> Aller au contenu </a> <div class="mx-auto max-w-app px-4 pt-4"> <div class="flex items-center gap-x-2"> <a href="/" class="py-1 text-[1.45rem] leading-none font-normal tracking-[-0.03em] whitespace-nowrap sm:text-[1.625rem]" aria-label="Franklin KN, accueil"> Franklin<span class="text-accent"> KN</span> </a> <ul class="ms-2 hidden items-center gap-0.5 sm:flex" aria-label="Réseaux"> <li> <a href="https://github.com/fkdia23" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur GitHub" aria-label="Franklin KN sur GitHub" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg> </a> </li><li> <a href="https://www.linkedin.com/in/franklin-kana-nguedia" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur LinkedIn" aria-label="Franklin KN sur LinkedIn" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> </a> </li><li> <a href="https://huggingface.co/fknguedia" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur Hugging Face" aria-label="Franklin KN sur Hugging Face" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-hugging-face"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5.2 15.2a8 8 0 1 1 13.6 0" /><path d="M9 9.5v.01" /><path d="M15 9.5v.01" /><path d="M9.5 13a3 3 0 0 0 5 0" /><path d="M4 15.5c1 -1 2.5 -1 3.2 .2l1.3 2.3a1.7 1.7 0 0 1 -2.9 1.7l-2.1 -2.6a1.2 1.2 0 0 1 .5 -1.6z" /><path d="M20 15.5c-1 -1 -2.5 -1 -3.2 .2l-1.3 2.3a1.7 1.7 0 0 0 2.9 1.7l2.1 -2.6a1.2 1.2 0 0 0 -.5 -1.6z" /><path d="M9.5 19.6a8 8 0 0 0 5 0" /></svg> </a> </li><li> <a href="mailto:fknguedia@gmail.com" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Écrire à Franklin KN" aria-label="Écrire à Franklin KN"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-mail"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" /><path d="M3 7l9 6l9 -6" /></svg> </a> </li> </ul> <span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span> <div class="ms-auto flex items-center gap-0.5 sm:ms-0"> <button id="theme-btn" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75] relative" title="Mode clair / sombre" aria-label="auto" aria-live="polite"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg> </button> <a href="/search/" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" aria-label="Rechercher" title="Rechercher"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg> </a> <a href="/archives/" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" aria-label="Archives" title="Archives"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-archive"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> </a> <!-- Langue : la page équivalente dans l'autre langue --> <ul class="ms-1.5 flex items-center rounded-md border border-border p-0.5 text-xs font-semibold" aria-label="Langue"> <li> <span class="block rounded bg-muted px-1.5 py-0.5 text-foreground uppercase" aria-current="true" title="Français"> fr </span> </li><li> <a href="/en/posts/" hreflang="en" lang="en" title="English" class="block rounded px-1.5 py-0.5 text-muted-foreground uppercase transition-colors hover:text-foreground"> en </a> </li> </ul> </div> </div> <div class="relative"> <button type="button" data-nav-prev hidden class="absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&#38;>svg]:size-4 start-0" aria-label="Onglets précédents" title="Onglets précédents"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> </button> <nav id="nav-menu" aria-label="Navigation principale" class="nav-scroll -mx-1 mt-1 overflow-x-auto" data-nav-scroll> <ul class="flex w-max items-center gap-x-5 px-1 pt-1.5 pb-3 text-[0.95rem]"> <li> <a href="/posts/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground active-nav" aria-current="page"> Posts </a> </li><li> <a href="/knowledge/llm-from-scratch/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM From Scratch </a> </li><li> <a href="/knowledge/llm-reasoning/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM Reasoning </a> </li><li> <a href="/knowledge/llm-post-training/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM Post-Training </a> </li><li> <a href="/tags/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> Tags </a> </li><li> <a href="/about/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> À propos </a> </li> </ul> </nav> <button type="button" data-nav-next hidden class="absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&#38;>svg]:size-4 end-0" aria-label="Onglets suivants" title="Onglets suivants"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </button> </div> </div> </header> <script type="module">function f(){const e=document.querySelector("[data-nav-scroll]");if(!e)return;const o=document.querySelector("[data-nav-prev]"),n=document.querySelector("[data-nav-next]"),r=()=>{const d=e.scrollWidth-e.clientWidth,l=e.scrollLeft>2,i=e.scrollLeft<d-2;e.dataset.fade=[l&&"left",i&&"right"].filter(Boolean).join(" "),o&&(o.hidden=!l),n&&(n.hidden=!i)},s=e.querySelector('[aria-current="page"]');s&&e.scrollWidth>e.clientWidth&&(e.scrollLeft=s.offsetLeft-(e.clientWidth-s.offsetWidth)/2),r();const c=new AbortController,{signal:t}=c,a=()=>Math.max(120,e.clientWidth*.6);o?.addEventListener("click",()=>e.scrollBy({left:-a(),behavior:"smooth"}),{signal:t}),n?.addEventListener("click",()=>e.scrollBy({left:a(),behavior:"smooth"}),{signal:t}),e.addEventListener("scroll",r,{passive:!0,signal:t}),window.addEventListener("resize",r,{passive:!0,signal:t}),document.addEventListener("astro:before-swap",()=>c.abort(),{once:!0,signal:t})}document.addEventListener("astro:page-load",f);</script> <div class="mx-auto flex w-full max-w-app items-center justify-start px-2"><a id="back-button" href="/" class="group inline-block hover:text-accent focus-outline mt-8 mb-2 flex hover:text-foreground/75"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg><span>Retour</span></a></div><script type="module">function o(){const t=document.querySelector("#back-button"),e=sessionStorage.getItem("backUrl");e&&t&&(t.href=e)}document.addEventListener("astro:page-load",o);o();</script> <main id="main-content" class="mx-auto w-full max-w-app px-4 pb-12" data-pagefind-body>  <figure class="overflow-hidden rounded-lg border border-border bg-muted"> <img src="/_astro/kaggle-sarfish.zDORjp84_Z1PNdPE.webp" srcset="/_astro/kaggle-sarfish.zDORjp84_Z26qNCB.webp 640w, /_astro/kaggle-sarfish.zDORjp84_ZWswNS.webp 960w, /_astro/kaggle-sarfish.zDORjp84_Z2wLgtj.webp 1280w" alt="Image radar Sentinel-1 d'un archipel : les navires détectés sont entourés, les fausses alarmes marquées d'une croix" sizes="(min-width: 768px) 736px, 100vw" loading="eager" decoding="async" fetchpriority="auto" style="--fit: cover; --pos: center;" data-astro-image="constrained" width="1600" height="900" class="w-full"> </figure>  <p class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"> <a href="/posts/?categorie=kaggle" class="font-semibold tracking-wide text-accent uppercase hover:underline"> Kaggle </a>  </p> <h1 class="mt-3 inline-block text-[2rem] leading-[1.12] font-bold tracking-tight sm:text-[2.75rem]" data-astro-transition-scope="astro-spgivpee-1"> SARFish (Kaggle) : détecter les navires et mesurer leur longueur sur des images radar Sentinel-1 </h1> <p class="mt-4 text-lg leading-relaxed text-muted-foreground sm:text-xl"> Deux compétitions Kaggle sur 150 scènes radar Sentinel-1 : trouver chaque objet en mer (navire, pêcheur, structure fixe) et estimer la longueur des navires. Un CenterNet EfficientNet-B4 pré-entraîné, une géométrie GRD → SLC reconstruite à 5–20 m près, et 0,679 en détection / 0,745 en longueur avec la métrique officielle.
+ </p> <div class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1"> <div class="flex items-center opacity-80 gap-x-2"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 min-w-[1.375rem]"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M7 14h.013" /><path d="M10.01 14h.005" /><path d="M13.01 14h.005" /><path d="M16.015 14h.005" /><path d="M13.015 17h.005" /><path d="M7.01 17h.005" /><path d="M10.01 17h.005" /></svg>  <time class="text-sm sm:text-base" datetime="2026-12-22T20:00:00.000Z">22 déc. 2026</time> </div>  <span aria-hidden="true" class="text-muted-foreground">
+·
+</span> <span class="text-sm text-muted-foreground"> 19 min de lecture </span>  </div> <div class="mt-5 flex flex-wrap gap-2"> <a href="https://www.kaggle.com/competitions/sarfish-maritime-object-detection" target="_blank" rel="noopener noreferrer" class="btn btn-secondary py-1.5"> Kaggle <span aria-hidden="true">↗</span> </a> </div>  <details class="group mt-6 rounded-md border border-border bg-muted/30 px-4 py-3 min-[1340px]:hidden"> <summary class="cursor-pointer list-none text-sm font-semibold tracking-wide text-foreground uppercase select-none"> Sur cette page </summary> <div class="mt-3"> <nav aria-label="Sommaire" data-pagefind-ignore class="toc text-sm"><ul class="space-y-1 border-s border-border"><li style="--toc-indent:0rem"><a href="#1-la-compétition-en-bref" data-toc-link="1-la-compétition-en-bref" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">1. La compétition en bref</a></li><li style="--toc-indent:0rem"><a href="#2-ce-que-lon-doit-obtenir" data-toc-link="2-ce-que-lon-doit-obtenir" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">2. Ce que l’on doit obtenir</a></li><li style="--toc-indent:0rem"><a href="#3-des-données-brutes-à-lentrée-du-réseau" data-toc-link="3-des-données-brutes-à-lentrée-du-réseau" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3. Des données brutes à l’entrée du réseau</a></li><li style="--toc-indent:0.75rem"><a href="#31-lire-5-go-par-scène-sans-les-télécharger" data-toc-link="31-lire-5-go-par-scène-sans-les-télécharger" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.1 Lire 5 Go par scène sans les télécharger</a></li><li style="--toc-indent:0.75rem"><a href="#32-calibrer--des-comptes-numériques-à-la-rétrodiffusion" data-toc-link="32-calibrer--des-comptes-numériques-à-la-rétrodiffusion" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.2 Calibrer : des comptes numériques à la rétrodiffusion</a></li><li style="--toc-indent:0.75rem"><a href="#33-normaliser-comme-à-lentraînement" data-toc-link="33-normaliser-comme-à-lentraînement" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.3 Normaliser comme à l’entraînement</a></li><li style="--toc-indent:0.75rem"><a href="#34-découper-en-tuiles-et-recoller" data-toc-link="34-découper-en-tuiles-et-recoller" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.4 Découper en tuiles et recoller</a></li><li style="--toc-indent:0.75rem"><a href="#35-le-casse-tête-géométrique--du-grd-au-slc" data-toc-link="35-le-casse-tête-géométrique--du-grd-au-slc" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.5 Le casse-tête géométrique : du GRD au SLC</a></li><li style="--toc-indent:0rem"><a href="#4-les-étapes-intermédiaires-image-par-image" data-toc-link="4-les-étapes-intermédiaires-image-par-image" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4. Les étapes intermédiaires, image par image</a></li><li style="--toc-indent:0rem"><a href="#5-voir-un-détecteur-apprendre--de-0-à-100" data-toc-link="5-voir-un-détecteur-apprendre--de-0-à-100" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">5. Voir un détecteur apprendre : de 0 à 100 %</a></li><li style="--toc-indent:0rem"><a href="#6-larchitecture-couche-par-couche" data-toc-link="6-larchitecture-couche-par-couche" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">6. L’architecture couche par couche</a></li><li style="--toc-indent:0rem"><a href="#7-les-sorties-et-le-décodage" data-toc-link="7-les-sorties-et-le-décodage" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">7. Les sorties et le décodage</a></li><li style="--toc-indent:0rem"><a href="#8-les-formules-et-à-quoi-elles-servent" data-toc-link="8-les-formules-et-à-quoi-elles-servent" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">8. Les formules et à quoi elles servent</a></li><li style="--toc-indent:0rem"><a href="#9-le-code-clé" data-toc-link="9-le-code-clé" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">9. Le code clé</a></li><li style="--toc-indent:0rem"><a href="#10-réglage-et-résultats" data-toc-link="10-réglage-et-résultats" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">10. Réglage et résultats</a></li><li style="--toc-indent:0.75rem"><a href="#un-seul-seuil-par-piste-contrôlé-sur-deux-moitiés" data-toc-link="un-seul-seuil-par-piste-contrôlé-sur-deux-moitiés" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Un seul seuil par piste, contrôlé sur deux moitiés</a></li><li style="--toc-indent:0.75rem"><a href="#trois-défauts-dans-la-métrique-officielle" data-toc-link="trois-défauts-dans-la-métrique-officielle" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Trois défauts dans la métrique officielle</a></li><li style="--toc-indent:0.75rem"><a href="#les-scores" data-toc-link="les-scores" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Les scores</a></li><li style="--toc-indent:0.75rem"><a href="#la-soumission-kaggle--un-correcteur-hors-service" data-toc-link="la-soumission-kaggle--un-correcteur-hors-service" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">La soumission Kaggle : un correcteur hors service</a></li><li style="--toc-indent:0rem"><a href="#11-ce-qui-na-pas-marché-et-ce-que-jen-retiens" data-toc-link="11-ce-qui-na-pas-marché-et-ce-que-jen-retiens" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">11. Ce qui n’a pas marché, et ce que j’en retiens</a></li><li style="--toc-indent:0rem"><a href="#sources" data-toc-link="sources" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Sources</a></li></ul></nav> </div> </details> <div class="relative"> <article id="article" class="app-prose mx-auto mt-8 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"> <div class="callout callout-note" data-callout="note">
+<p class="callout-title">Note</p>
+<p>Projet réalisé en décembre 2026 sur deux compétitions Kaggle closes mais encore
+ouvertes aux soumissions tardives. Le correcteur de Kaggle refuse aujourd’hui
+<strong>tous</strong> les fichiers, y compris ses propres fichiers de référence (détails en
+section 10). Les notes ci-dessous sont donc celles de la <strong>métrique officielle</strong>
+du dépôt SARFish, exécutée sur 25 scènes de validation que le modèle n’a jamais vues.</p>
+</div>
+<p><strong>En bref :</strong> sur des images radar satellite, il faut retrouver chaque objet en mer,
+dire si c’est un navire (et s’il pêche), puis estimer sa longueur. J’ai réutilisé le
+meilleur détecteur public du défi xView3 (un CenterNet à encodeur EfficientNet-B4),
+reconstruit toute la chaîne autour (lecture des archives à distance, calibration
+radar, géométrie GRD → SLC exacte, inférence sur 2 GPU Kaggle), trouvé et contourné
+trois défauts de la métrique officielle, puis réglé un seul seuil par piste.
+<strong>Résultat : 0,679 en détection et 0,745 en longueur</strong> (objectifs fixés : 0,84 et 0,80).</p>
+<h2 id="1-la-compétition-en-bref">1. La compétition en bref</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Critère</th><th>Détail</th></tr></thead><tbody><tr><td><strong>Compétitions</strong></td><td>SARFish — <em>Maritime Object Detection</em> et <em>Vessel Length Regression</em> (Kaggle)</td></tr><tr><td><strong>Capteur</strong></td><td>Sentinel-1, mode IW, 2 polarisations : <strong>VH</strong> et <strong>VV</strong></td></tr><tr><td><strong>Produits</strong></td><td><strong>GRD</strong> (image au sol, pixel de 10 m, ~16 700 × 26 500 pixels par scène) et <strong>SLC</strong> (image complexe, 3 <em>swaths</em>)</td></tr><tr><td><strong>Volume</strong></td><td>137,7 Go de GRD et 581,5 Go de SLC pour la seule partition publique</td></tr><tr><td><strong>Labels</strong></td><td>ceux du défi xView3 : annotations manuelles + croisement avec l’AIS (balises des navires)</td></tr><tr><td><strong>Partitions</strong></td><td>150 scènes à prédire, 50 scènes de validation avec réponses</td></tr><tr><td><strong>Tâche 1</strong></td><td>pour chaque objet : position <strong>en coordonnées SLC</strong>, <code>is_vessel</code>, <code>is_fishing</code></td></tr><tr><td><strong>Métrique 1</strong></td><td>moyenne du F1 de localisation et du F1 « proche du rivage » (&#x3C; 2 km)</td></tr><tr><td><strong>Tâche 2</strong></td><td>longueur de chaque navire, en mètres</td></tr><tr><td><strong>Métrique 2</strong></td><td>1 − erreur relative moyenne, sur les détections appariées</td></tr><tr><td><strong>Mon objectif</strong></td><td>0,84 en détection, 0,80 en longueur</td></tr><tr><td><strong>Mon résultat</strong></td><td><strong>0,679</strong> et <strong>0,745</strong> (validation, métrique officielle)</td></tr></tbody></table>
+<p>La difficulté vient de trois côtés à la fois : des images <strong>énormes</strong> (plusieurs
+gigaoctets par scène), une <strong>physique</strong> particulière (le radar mesure une
+rétrodiffusion, pas une couleur) et une <strong>géométrie</strong> piégeuse (les labels sont en
+coordonnées SLC, alors que les détecteurs publics travaillent sur le GRD).</p>
+<h2 id="2-ce-que-lon-doit-obtenir">2. Ce que l’on doit obtenir</h2>
+<p>Une scène radar ressemble à ceci. La mer, lisse, renvoie peu d’énergie vers le
+satellite : elle est sombre. La terre et surtout le métal (coques, quais,
+plateformes) renvoient beaucoup : ils sont clairs. Un navire est un point brillant de
+quelques pixels.</p>
+<p><img src="/assets/images/kaggle-sarfish/01_objectif_verite_terrain.jpg" alt="Fenêtre de 20 × 20 km d&#x27;une scène de validation, à gauche l&#x27;image VH en décibels, à droite les objets réels entourés par classe"></p>
+<p><em>Fenêtre de 2048 × 2048 pixels (20 × 20 km) d’une scène de validation. 31 objets :
+12 navires et 19 objets fixes. Les deux grappes vertes sont des structures fixes
+alignées le long de la côte.</em></p>
+<p>Pour chaque objet, la réponse attendue est <strong>une ligne de CSV</strong> :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>scene_id, swath_index, detect_scene_row, detect_scene_column, is_vessel, is_fishing, vessel_length_m</span></span></code></pre>
+<p>Trois classes en découlent : <strong>navire de pêche</strong>, <strong>autre navire</strong> et <strong>objet fixe</strong>
+(bouée, éolienne, plateforme, rocher). Certains labels sont marqués « faible
+confiance » (<em>LOW</em>) : la métrique les retire, avec la détection qui leur est appariée.</p>
+<p><img src="/assets/images/kaggle-sarfish/02_objectif_zoom_longueurs.jpg" alt="Zoom de 3,2 × 3,2 km : un navire de 96 m apparaît comme une tache brillante de quelques pixels"></p>
+<p><em>Zoom : un navire de 96 m. À 10 m par pixel, il ne fait qu’une dizaine de pixels de
+long. La longueur doit pourtant être estimée à quelques mètres près.</em></p>
+<h2 id="3-des-données-brutes-à-lentrée-du-réseau">3. Des données brutes à l’entrée du réseau</h2>
+<p><img src="/assets/images/kaggle-sarfish/00_chaine_complete.png" alt="Chaîne complète : téléchargement, calibration, tuiles, réseau, décodage sur Kaggle, puis projection GRD vers SLC, choix du swath, métrique et fichiers CSV sur le PC"></p>
+<h3 id="31-lire-5-go-par-scène-sans-les-télécharger">3.1 Lire 5 Go par scène sans les télécharger</h3>
+<p>Les données sont sur Hugging Face, dans un zip par scène (~1 Go compressé, ~5 Go
+décompressé). Pour la géométrie, je n’avais besoin que des <strong>petits fichiers</strong> :
+annotations XML (temps, polynômes), tables de calibration, traits de côte. Un zip se
+termine par un répertoire central qui donne la position de chaque fichier, et le
+serveur accepte les requêtes <strong>HTTP Range</strong> (« donne-moi les octets 1 234 567 à
+1 300 000 »). J’ai donc écrit un petit lecteur de zip distant : quelques mégaoctets
+par scène au lieu de plusieurs gigaoctets, et les métadonnées des 200 scènes en
+quelques minutes. Seule l’inférence (sur Kaggle) télécharge les images entières.</p>
+<h3 id="32-calibrer--des-comptes-numériques-à-la-rétrodiffusion">3.2 Calibrer : des comptes numériques à la rétrodiffusion</h3>
+<p>Le fichier image contient des <strong>comptes numériques</strong> (DN) sur 16 bits. Leur valeur
+dépend du capteur et de la position dans la scène : ils ne sont pas comparables d’un
+endroit à l’autre. La calibration les convertit en <strong>coefficient de rétrodiffusion</strong>
+σ⁰, une grandeur physique :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>σ⁰ = DN² / A²              A : table de calibration du produit, interpolée en ligne et en colonne</span></span>
+<span class="line"><span>σ⁰_dB = 10 · log10(σ⁰)     passage en décibels : la mer ≈ −26 dB, un navire ≈ −5 à +10 dB</span></span></code></pre>
+<p><strong>À quoi ça sert :</strong> rendre la même mer « aussi sombre » partout dans la scène, et
+toutes les scènes comparables entre elles. C’est ce que le réseau a vu à
+l’entraînement.</p>
+<h3 id="33-normaliser-comme-à-lentraînement">3.3 Normaliser comme à l’entraînement</h3>
+<p>Le réseau pré-entraîné attend des valeurs entre 0 et 1, obtenues par une sigmoïde :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>x = 1 / (1 + exp(−(σ⁰_dB + 20) × 0,18))      0 hors de la zone imagée</span></span></code></pre>
+<p><strong>À quoi ça sert :</strong> −20 dB (entre la mer et un navire) tombe à 0,5 ; la mer vers
+0,2 ; les objets brillants près de 1. La pente 0,18 garde de la nuance sur ~40 dB.</p>
+<p><strong>La leçon du bruit thermique.</strong> Ma première version soustrayait le bruit du
+capteur, ce qui paraît « plus propre ». Sur mer calme, le signal VH est au niveau du
+bruit : le soustraire mettait <strong>la moitié des pixels de mer au plancher</strong>, un « poivre
+et sel » que le réseau n’avait jamais vu. Sans soustraction, la mer est à
+−25,8 ± 2,9 dB, exactement la statistique des données d’entraînement xView3
+(−26,3 ± 5,0 dB). <strong>Un modèle pré-entraîné doit recevoir des entrées préparées comme
+pendant son entraînement</strong>, même si une préparation « meilleure » existe.</p>
+<h3 id="34-découper-en-tuiles-et-recoller">3.4 Découper en tuiles et recoller</h3>
+<p>Une scène fait ~16 700 × 26 500 pixels. Le réseau prend des tuiles de <strong>2048 × 2048</strong>
+(taille figée à l’export du modèle). Je les fais se chevaucher (pas de 1536 pixels,
+~190 tuiles par scène) et je recolle les cartes de sortie avec une <strong>pondération en
+pyramide</strong> : forte au centre de la tuile, faible sur les bords, là où le réseau voit
+mal le contexte.</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>w(i, j) = d_bord / (d_centre + d_bord)       puis carte finale = Σ (w · sortie) / Σ w</span></span></code></pre>
+<h3 id="35-le-casse-tête-géométrique--du-grd-au-slc">3.5 Le casse-tête géométrique : du GRD au SLC</h3>
+<p>Le détecteur travaille sur l’image <strong>GRD</strong> ; la compétition attend des coordonnées
+<strong>SLC</strong>. Il faut donc projeter chaque détection d’un repère à l’autre, en passant par
+le <strong>temps d’acquisition</strong> (pour la ligne) et la <strong>distance oblique</strong> au radar (pour la
+colonne) :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>t        = début_GRD + (N_GRD − 1 − ligne_GRD) × dt_GRD</span></span>
+<span class="line"><span>oblique  = srgr⁻¹(colonne_GRD × 10 m, t)                  polynôme « sol → oblique » du produit</span></span>
+<span class="line"><span>colonne  = (oblique + proche_GRD − proche_swath) / pas_distance</span></span>
+<span class="line"><span>ligne    = N_swath − 1 − (t − début_swath) / dt_swath − 1,6</span></span></code></pre>
+<p>Le détail qui a tout débloqué : <strong>les fichiers image SARFish sont stockés retournés en
+azimut</strong> par rapport à l’ordre temporel des annotations (d’où les <code>N − 1 − ligne</code>).
+Je l’ai prouvé deux fois : avec les latitudes/longitudes des labels (30 à 170 km
+d’erreur sans retournement, 16 à 55 m avec) et avec le trait de côte superposé à
+l’image. Écart médian final : <strong>5 à 20 m, 0 % au-delà de 200 m</strong>.</p>
+<p>Test ultime : projeter les vraies réponses GRD de la validation et les soumettre à la
+métrique officielle comme si c’étaient mes détections. <strong>0,987 en détection, 1,000 en
+longueur</strong> : la géométrie n’est plus un facteur limitant.</p>
+<h2 id="4-les-étapes-intermédiaires-image-par-image">4. Les étapes intermédiaires, image par image</h2>
+<p>Voici ce que devient la même fenêtre de 20 × 20 km à chaque étape de la chaîne, des
+octets bruts jusqu’aux détections finales (modèle BloodAxe B4, exécuté en local sur
+mon GPU).</p>
+<p><img src="/assets/images/kaggle-sarfish/03_etapes_intermediaires.jpg" alt="Six étapes : comptes bruts, image calibrée en dB, entrée du réseau en fausses couleurs, carte d&#x27;objectivité, pics candidats, détections finales contre la vérité"></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Étape</th><th>Ce que l’on voit</th><th>Dimensions</th></tr></thead><tbody><tr><td><strong>1. Comptes bruts</strong></td><td>DN du canal VH : contraste écrasé, la mer et les navires se confondent</td><td>2048 × 2048, uint16</td></tr><tr><td><strong>2. Calibré</strong></td><td>σ⁰ en dB : mer homogène, terre et objets métalliques ressortent</td><td>2048 × 2048, float</td></tr><tr><td><strong>3. Entrée du réseau</strong></td><td>VV (rouge) et VH (cyan) normalisés : la mer agitée est rouge, les navires blancs</td><td>2 × 2048 × 2048</td></tr><tr><td><strong>4. Objectivité</strong></td><td>sortie du réseau : « probabilité qu’un centre d’objet soit ici », 1 pixel = 20 m</td><td>1 × 1024 × 1024</td></tr><tr><td><strong>5. Pics</strong></td><td>maxima locaux 3 × 3 au-dessus de 0,05 : 128 candidats, couleur = score</td><td>liste de points</td></tr><tr><td><strong>6. Détections</strong></td><td>candidats au-dessus du seuil réglé (0,40), appariés à la vérité à 200 m</td><td>26 détections</td></tr></tbody></table>
+<p>Sur cette fenêtre, la plus difficile que j’ai pu trouver (côtes découpées, structures
+fixes collées au rivage) : <strong>18 justes, 8 fausses alarmes, 13 manqués</strong>, soit une
+précision de 0,69, un rappel de 0,58 et un F1 de 0,63. Les objets manqués sont
+surtout les structures fixes agglutinées sur la côte (en haut à droite).</p>
+<h2 id="5-voir-un-détecteur-apprendre--de-0-à-100">5. Voir un détecteur apprendre : de 0 à 100 %</h2>
+<p>Le modèle BloodAxe est arrivé déjà entraîné : je n’ai pas d’images de son
+apprentissage. Pour montrer <strong>ce qu’un CenterNet apprend</strong>, j’ai entraîné un petit
+détecteur du même type sur mon GPU et sauvegardé sa carte de chaleur sur la même
+fenêtre de 20 × 20 km, <strong>jamais vue à l’entraînement</strong>, à 0, 25, 50, 75, 90 et 100 %.</p>
+<div class="callout callout-note" data-callout="note">
+<p class="callout-title">Note</p>
+<p>Démonstration locale (RTX 3050, 26 minutes) : U-Net ResNet-18 à 2 canaux (VH, VV),
+carte de chaleur gaussienne des centres d’objets (σ = 2,5 pixels), perte focale de
+CenterNet, <strong>310 objets d’une seule scène</strong> de validation (la fenêtre affichée est
+exclue de l’entraînement), 2 400 pas de 8 vignettes 512 × 512, rotations et miroirs.
+Ce n’est pas le modèle soumis : il sert à rendre l’apprentissage visible.</p>
+</div>
+<p><img src="/assets/images/kaggle-sarfish/06_apprentissage_demo.jpg" alt="Six instantanés de l&#x27;apprentissage : la carte de chaleur passe d&#x27;un bruit uniforme à des pics nets sur les navires ; en dessous, les détections au seuil 0,3 contre la vérité"></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Avancement</th><th>Pas</th><th>Détections (seuil 0,3)</th><th>Justes</th><th>F1 sur la fenêtre</th></tr></thead><tbody><tr><td>0 %</td><td>0</td><td>0</td><td>0</td><td>0,00</td></tr><tr><td>25 %</td><td>600</td><td>0</td><td>0</td><td>0,00</td></tr><tr><td>50 %</td><td>1 200</td><td>15</td><td>12</td><td>0,52</td></tr><tr><td>75 %</td><td>1 800</td><td>15</td><td>13</td><td>0,57</td></tr><tr><td>90 %</td><td>2 160</td><td>16</td><td>13</td><td>0,55</td></tr><tr><td>100 %</td><td>2 400</td><td>15</td><td>13</td><td><strong>0,57</strong></td></tr><tr><td><em>BloodAxe B4 (référence)</em></td><td><em>xView3 complet</em></td><td><em>26 (seuil 0,40)</em></td><td><em>18</em></td><td><em>0,63</em></td></tr></tbody></table>
+<p><strong>Ce que l’on lit :</strong></p>
+<ul>
+<li><strong>0 %</strong> : la tête est initialisée à une probabilité de 10 % partout (biais −2,19,
+l’astuce de CenterNet pour que la perte focale démarre sans exploser) ; la carte ne
+fait que refléter la texture de la mer ;</li>
+<li><strong>25 %</strong> : le réseau a appris que <strong>presque tout est du fond</strong> : la carte s’éteint,
+les côtes ressortent faiblement, mais aucun pic ne dépasse encore le seuil ;</li>
+<li><strong>50 %</strong> : des pics nets apparaissent sur les navires en pleine mer : 12 des 15
+détections sont justes ;</li>
+<li><strong>75 à 100 %</strong> : les pics se renforcent, la perte se stabilise ; le détecteur est
+<strong>précis</strong> (13 justes sur 15) mais <strong>manque</strong> les structures fixes agglutinées sur la
+côte, exactement comme le modèle BloodAxe ;</li>
+<li>avec <strong>310 objets et 26 minutes</strong>, la démonstration atteint 0,57 de F1 sur cette
+fenêtre difficile, contre 0,63 pour BloodAxe entraîné sur tout xView3 : l’écart
+restant, c’est la côte, et c’est là que se joue la moitié de la note.</li>
+</ul>
+<p><img src="/assets/images/kaggle-sarfish/07_courbes_demo.png" alt="Courbes de la démonstration : perte focale d&#x27;entraînement en échelle logarithmique, et F1 sur la fenêtre jamais vue aux six instantanés"></p>
+<p>La <strong>perte focale</strong> de CenterNet, utilisée ici, résout le déséquilibre extrême
+(quelques pixels « centre » pour des millions de pixels de fond) :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>pixel centre (y = 1) :  L = −(1 − p)^α · log(p)</span></span>
+<span class="line"><span>autre pixel        :  L = −(1 − y)^β · p^α · log(1 − p)      α = 2, β = 4</span></span>
+<span class="line"><span>perte = somme des L / nombre de centres</span></span></code></pre>
+<p>Le facteur <code>(1 − p)^α</code> éteint la contribution des pixels déjà bien classés, et
+<code>(1 − y)^β</code> pénalise moins les pixels proches d’un centre (y élevé près du pic
+gaussien) : le réseau n’est pas puni pour un pic décalé d’un pixel.</p>
+<h2 id="6-larchitecture-couche-par-couche">6. L’architecture couche par couche</h2>
+<p>Le réseau est un <strong>CenterNet</strong> : au lieu de prédire des boîtes, il prédit en chaque
+point une <strong>carte de chaleur</strong> dont les pics marquent le <strong>centre</strong> des objets, plus
+quelques cartes auxiliaires (classe, taille, décalage) lues à l’emplacement de chaque
+pic. Le corps est un <strong>U-Net</strong> : un encodeur qui comprime l’image en caractéristiques
+de plus en plus abstraites, puis un décodeur qui remonte en résolution en
+réutilisant les détails de l’encodeur (connexions de saut).</p>
+<p><img src="/assets/images/kaggle-sarfish/05_architecture.png" alt="Architecture du CenterNet-UNet : encodeur EfficientNet-B4 de 2048² à 64², décodeur à trois blocs jusqu&#x27;à 512², tête découplée et cinq cartes de sortie à 1024²"></p>
+<p>Dimensions <strong>mesurées</strong> par un passage avant réel sur une tuile 2048 × 2048 (lot de 1) :</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>Bloc</th><th>Entrée</th><th>Sortie</th><th>Paramètres</th></tr></thead><tbody><tr><td>0</td><td>Tuile normalisée (VH, VV)</td><td>—</td><td>2 × 2048 × 2048</td><td>—</td></tr><tr><td>1</td><td>Stem : conv 3 × 3, pas 2 + BN + SiLU</td><td>2 × 2048²</td><td>48 × 1024²</td><td>960</td></tr><tr><td>2</td><td>Étage MBConv 1 (k3)</td><td>48 × 1024²</td><td>24 × 1024²</td><td>4 146</td></tr><tr><td>3</td><td>Étage MBConv 2 (k3, pas 2)</td><td>24 × 1024²</td><td>32 × 512²</td><td>66 238</td></tr><tr><td>4</td><td>Étage MBConv 3 (k5, pas 2)</td><td>32 × 512²</td><td>56 × 256²</td><td>197 586</td></tr><tr><td>5</td><td>Étage MBConv 4 (k3, pas 2)</td><td>56 × 256²</td><td>112 × 128²</td><td>1 059 898</td></tr><tr><td>6</td><td>Étage MBConv 5 (k5)</td><td>112 × 128²</td><td>160 × 128²</td><td>2 306 724</td></tr><tr><td>7</td><td>Étage MBConv 6 (k5, pas 2)</td><td>160 × 128²</td><td>272 × 64²</td><td>8 636 228</td></tr><tr><td>8</td><td>Étage MBConv 7 (k3)</td><td>272 × 64²</td><td>448 × 64²</td><td>4 470 004</td></tr><tr><td>9</td><td>Décodeur 1 : ×2 + concat. étage 5</td><td>448 × 64² + 160 × 128²</td><td>512 × 128²</td><td>1 012 432</td></tr><tr><td>10</td><td>Décodeur 2 : ×2 + concat. étage 3</td><td>512 × 128² + 56 × 256²</td><td>384 × 256²</td><td>556 184</td></tr><tr><td>11</td><td>Décodeur 3 : ×2 + concat. étage 2</td><td>384 × 256² + 32 × 512²</td><td>256 × 512²</td><td>252 032</td></tr><tr><td>12</td><td>Tête découplée (GroupNorm, PixelShuffle ×2)</td><td>256 × 512²</td><td>5 cartes à 1024²</td><td>995 486</td></tr><tr><td></td><td><strong>Total</strong></td><td></td><td></td><td><strong>19 557 918</strong></td></tr></tbody></table>
+<p>Les cinq cartes de la tête, toutes en 1024 × 1024 (pas de 2, 1 pixel = 20 m) :</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Sortie</th><th>Canaux</th><th>Activation</th><th>Rôle</th></tr></thead><tbody><tr><td>objectivité</td><td>1</td><td>sigmoïde</td><td>y a-t-il un centre d’objet ici ?</td></tr><tr><td>P(navire)</td><td>1</td><td>sigmoïde</td><td>l’objet est-il un navire (sinon : objet fixe) ?</td></tr><tr><td>P(pêche)</td><td>1</td><td>sigmoïde</td><td>le navire pêche-t-il ?</td></tr><tr><td>taille</td><td>1</td><td>aucune</td><td>log(1 + longueur en pixels de 10 m)</td></tr><tr><td>décalage</td><td>2</td><td>aucune</td><td>position sous-pixel (dx, dy) du centre dans la cellule</td></tr></tbody></table>
+<p><strong>Les briques, en une phrase chacune :</strong></p>
+<ul>
+<li><strong>MBConv</strong> (EfficientNet) : conv 1 × 1 qui élargit les canaux, conv <em>depthwise</em>
+3 × 3 ou 5 × 5 (un filtre par canal, peu coûteux), <em>squeeze-and-excitation</em> (le
+réseau pondère ses propres canaux), conv 1 × 1 qui reprojette, connexion résiduelle.</li>
+<li><strong>Connexion de saut</strong> : le décodeur concatène la carte de l’encodeur de même
+résolution ; c’est ce qui permet de localiser un point de 3 pixels après être
+descendu à 64 × 64.</li>
+<li><strong>Tête découplée</strong> : une branche par tâche (objectivité, classes, taille, décalage),
+pour que la classification ne perturbe pas la localisation.</li>
+</ul>
+<h2 id="7-les-sorties-et-le-décodage">7. Les sorties et le décodage</h2>
+<p><img src="/assets/images/kaggle-sarfish/04_cartes_de_sortie.jpg" alt="Quatre cartes de sortie sur la fenêtre : objectivité, probabilité navire, probabilité pêche, taille estimée"></p>
+<p>Seule la carte d’objectivité se lit « partout ». Les autres ne veulent dire quelque
+chose <strong>qu’à l’emplacement d’un pic</strong> : P(navire) est élevée presque partout parce que
+le réseau n’a jamais été puni pour ce qu’il dit là où il n’y a rien. Le décodage :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">def</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic"> decode</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">(</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA">maps</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> threshold</span><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0.1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> max_objects</span><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">4096</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    obj </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">from_numpy</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">maps</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">obj</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">])</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874">None</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874"> None</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    pooled </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> F</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">max_pool2d</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">obj</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 3</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> stride</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> padding</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">         # maximum local 3 × 3</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    keep </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (obj </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">==</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> pooled) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">&#x26;</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (obj </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">>=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> threshold)                 </span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># un pic = un objet</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    ys</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> xs </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">nonzero</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">keep</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, </span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> as_tuple</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874">True</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    ys</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> xs </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> ys</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">numpy</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(),</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> xs</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">numpy</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    off </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> maps</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">offset</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> ys</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> xs</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    col </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (xs </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> off</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#24292EFF;--shiki-dark:#82AAFF"> STRIDE</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                                # centre sous-pixel, retour à 10 m/pixel</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    row </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (ys </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> off</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#24292EFF;--shiki-dark:#82AAFF"> STRIDE</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    length_px </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">exp</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">np.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">maximum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">maps</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">size</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">ys, xs</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">],</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">))</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> -</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    return</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> pd</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">DataFrame</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#C5E478">dict</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0">detect_scene_row</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">row</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> detect_scene_column</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">col</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span></span>
+<span class="line"><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0">                             score</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">maps</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">obj</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">ys, xs</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">],</span></span>
+<span class="line"><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0">                             is_vessel_p</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">maps</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">vessel</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">ys, xs</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">],</span></span>
+<span class="line"><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0">                             is_fishing_p</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">maps</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">fishing</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">ys, xs</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">],</span></span>
+<span class="line"><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0">                             vessel_length_m</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">length_px </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 10.0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">))</span></span></code></pre>
+<h2 id="8-les-formules-et-à-quoi-elles-servent">8. Les formules et à quoi elles servent</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Formule</th><th>À quoi elle sert</th></tr></thead><tbody><tr><td><code>σ⁰ = DN² / A²</code></td><td>convertir les comptes du capteur en grandeur physique comparable</td></tr><tr><td><code>σ⁰_dB = 10 · log10(σ⁰)</code></td><td>écraser la dynamique (de 10⁻³ à 10) pour la rendre lisible</td></tr><tr><td><code>x = sigmoïde((σ⁰_dB + 20) × 0,18)</code></td><td>ramener l’entrée dans [0, 1] comme à l’entraînement</td></tr><tr><td><code>w = d_bord / (d_centre + d_bord)</code></td><td>recoller les tuiles sans couture, en se fiant au centre</td></tr><tr><td><code>pic = max_pool₃ₓ₃(obj) == obj ≥ seuil</code></td><td>transformer une carte de chaleur en liste d’objets</td></tr><tr><td><code>centre = (cellule + décalage) × 2</code></td><td>retrouver la position à 10 m près malgré la sortie à 20 m</td></tr><tr><td><code>L = (e^taille − 1) × 10 m</code></td><td>décoder la longueur prédite en échelle logarithmique</td></tr><tr><td><code>F1 = 2PR / (P + R)</code></td><td>combiner précision P et rappel R en une note</td></tr><tr><td><code>note détection = (F1_loc + F1_côte) / 2</code></td><td>la note de la piste 1 : la côte pèse pour moitié</td></tr><tr><td><code>note longueur = 1 − min(1, moyenne(abs(L̂ − L) / L))</code></td><td>la note de la piste 2, erreur relative</td></tr><tr><td>appariement hongrois, distance &#x3C; 200 m</td><td>décider quelle détection correspond à quel objet</td></tr></tbody></table>
+<p>Deux conséquences pratiques de ces formules :</p>
+<ul>
+<li>l’<strong>échelle logarithmique</strong> de la taille rend l’erreur relative homogène : se
+tromper de 10 m sur une barque de 10 m est aussi grave que de 100 m sur un pétrolier ;</li>
+<li>la note de longueur <strong>ignore les fausses alarmes et les objets manqués</strong> : seules
+comptent les longueurs des détections appariées. D’où une stratégie dédiée (section 10).</li>
+</ul>
+<h2 id="9-le-code-clé">9. Le code clé</h2>
+<p><strong>Calibration sur GPU</strong> (≈ 30 s par scène au lieu de 80 s sur les 4 CPU de Kaggle) :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">def</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic"> normalized_block_torch</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">(</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA">dn</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> row0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> cal</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> device</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> cache</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">from_numpy</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">dn.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">astype</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">np.float32</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">to</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">device</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    valid </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">></span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    a </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> _grid_block_torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">cal</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> row0</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> row0 </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> dn.shape</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> dn.shape</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> device</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> cache</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    sigma0 </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">clamp</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">/</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> (a </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> a)</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> min</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1e-5</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">           # σ⁰ = DN² / A², plancher −50 dB</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    db </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 10.0</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> *</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">log10</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">sigma0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    out </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">sigmoid</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">(db </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 20.0</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0.18</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                    # normalisation BloodAxe</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    return</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">where</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">valid</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> out</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> torch.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">zeros_like</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">out</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">half</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span></code></pre>
+<p><strong>Inférence par tuiles et fusion pondérée :</strong></p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> y </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> tile_starts</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">ph</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">):</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                     # pas de 1536 sur des tuiles de 2048</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> x </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> tile_starts</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">pw</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">):</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        t </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">from_numpy</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">tile</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">image</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> y</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> x</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">to</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">device</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">permute</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">2</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874">None</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        o </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> model</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">t</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                          # objectivité, navire, pêche, taille, décalage</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        pred </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">cat</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">o</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, o</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, o</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, o</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">3</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, o</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">4</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">],</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> *</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> wt     </span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># × poids pyramide</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        acc</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[:,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> y </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB"> :</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> y </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1024</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB"> :</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1024</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> pred</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">cpu</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">().</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">numpy</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        wsum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">y </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB"> :</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> y </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1024</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB"> :</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1024</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> wt</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">cpu</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">().</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">numpy</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">acc </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">/=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">maximum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">wsum</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1e-6</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874">None</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span></code></pre>
+<p><strong>Kaggle :</strong> un processus par GPU (2 × T4), et dans chaque processus un fil qui
+télécharge et calibre la scène suivante pendant que le GPU infère la scène courante.
+Mesures sur 200 scènes : téléchargement 8 s, calibration 34 s, inférence 77 s
+(médianes) ; <strong>140 minutes au total</strong>.</p>
+<h2 id="10-réglage-et-résultats">10. Réglage et résultats</h2>
+<h3 id="un-seul-seuil-par-piste-contrôlé-sur-deux-moitiés">Un seul seuil par piste, contrôlé sur deux moitiés</h3>
+<p>Le réseau donne une probabilité ; il faut choisir un <strong>seuil</strong>. Je l’ai réglé sur
+<strong>25 scènes de validation</strong> avec la métrique officielle exécutée en local, en gardant
+deux garde-fous : très peu de paramètres, et la validation coupée en deux moitiés (un
+réglage n’est retenu que s’il est bon sur les deux).</p>
+<p><strong>Piste détection :</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Seuil</th><th>F1 localisation</th><th>F1 côtier</th><th>Note détection</th></tr></thead><tbody><tr><td>0,30</td><td>0,750</td><td>0,577</td><td>0,664</td></tr><tr><td>0,35</td><td>0,763</td><td>0,586</td><td>0,675</td></tr><tr><td><strong>0,40</strong></td><td><strong>0,767</strong></td><td><strong>0,591</strong></td><td><strong>0,679</strong></td></tr><tr><td>0,45</td><td>0,756</td><td>0,581</td><td>0,668</td></tr><tr><td>0,50</td><td>0,731</td><td>0,554</td><td>0,642</td></tr></tbody></table>
+<p>Moitiés : 0,696 et 0,662. Des seuils séparés côte / large ne gagnent que 0,001 : je
+garde le seuil unique.</p>
+<p><strong>Piste longueur : soumettre moins pour gagner plus.</strong> Puisque les fausses alarmes
+ne coûtent rien sur cette piste, je ne garde que les détections dont le réseau est le
+<strong>plus sûr</strong> (gros navires bien visibles, mieux mesurés) :</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Seuil</th><th>Note longueur</th><th>Détections réelles</th><th>Moitiés</th></tr></thead><tbody><tr><td>0,50</td><td>0,632</td><td>≈ 5 400</td><td>0,667 / 0,596</td></tr><tr><td>0,70</td><td>0,674</td><td>≈ 2 100</td><td>0,708 / 0,641</td></tr><tr><td>0,80</td><td>0,717</td><td>312</td><td>0,741 / 0,693</td></tr><tr><td><strong>0,82</strong></td><td><strong>0,745</strong></td><td><strong>138</strong></td><td><strong>0,798 / 0,691</strong></td></tr><tr><td>0,84</td><td>0,694</td><td>39</td><td>0,767 / 0,601</td></tr><tr><td>0,85</td><td>0,714</td><td>20</td><td>0,722 / 0,687</td></tr></tbody></table>
+<p>Un réglage (seuil 0,85, longueurs × 1,2) affichait <strong>0,801</strong>, l’objectif exact, mais
+sur <strong>20 détections</strong> seulement, entouré de 0,73 et 0,71 aux réglages voisins : un coup
+de chance, pas un réglage. Je ne l’ai pas retenu. Une correction des longueurs apprise
+en validation croisée n’a rien apporté (+0,005 au mieux).</p>
+<h3 id="trois-défauts-dans-la-métrique-officielle">Trois défauts dans la métrique officielle</h3>
+<p>En lisant son code, j’ai trouvé trois pièges qui faussent la note de toute équipe qui
+soumet peu de détections :</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Défaut</th><th>Effet mesuré</th><th>Parade</th></tr></thead><tbody><tr><td>détections non triées par swath</td><td>appariements attribués aux mauvaises lignes : 0,79 au lieu de 0,99</td><td>trier par (scène, swath)</td></tr><tr><td>un swath sans aucune détection</td><td>tous les objets suivants décalés : longueur = NaN</td><td>un point factice loin de tout dans chaque swath</td></tr><tr><td>aucune détection près de la côte</td><td>le programme plante (<code>np.concatenate</code> d’une liste vide)</td><td>un point factice sur le trait de côte</td></tr></tbody></table>
+<h3 id="les-scores">Les scores</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Piste</th><th>Réglage</th><th>Note (validation, métrique officielle)</th><th>Objectif</th></tr></thead><tbody><tr><td>Détection</td><td>seuil 0,40</td><td><strong>0,679</strong> (F1 loc 0,767, F1 côtier 0,591)</td><td>0,84</td></tr><tr><td>Longueur</td><td>seuil 0,82, longueurs brutes</td><td><strong>0,745</strong> (138 détections)</td><td>0,80</td></tr></tbody></table>
+<p>Les fichiers publics font 38 000 lignes (détection) et 1 439 lignes (longueur).</p>
+<h3 id="la-soumission-kaggle--un-correcteur-hors-service">La soumission Kaggle : un correcteur hors service</h3>
+<p>Les deux fichiers sont acceptés par Kaggle puis rejetés à la notation (<em>Scoring
+session had non-zero exit code</em>). Pour isoler la cause, j’ai soumis un petit fichier,
+un fichier complété à 150 scènes, puis <strong>les fichiers de référence de Kaggle, sans
+aucune modification</strong> : tous sont rejetés. La notation des compétitions SARFish est
+en panne côté Kaggle (zéro équipe classée, compétitions closes depuis janvier 2025).</p>
+<h2 id="11-ce-qui-na-pas-marché-et-ce-que-jen-retiens">11. Ce qui n’a pas marché, et ce que j’en retiens</h2>
+<ul>
+<li><strong>Le bug qui coûtait tout : l’ordre des sorties.</strong> Mon premier passage complet
+donnait <strong>8 % de rappel</strong>. La tête du réseau renvoie objectivité, navire, pêche,
+taille, décalage ; mon code supposait navire, pêche, objectivité. Je cherchais les
+pics de la carte « pêche ». Une fois corrigé : au-dessus de 0,6 d’objectivité,
+<strong>96,5 %</strong> des détections tombent sur un vrai objet. Leçon : <strong>vérifier chaque
+hypothèse sur un modèle pré-entraîné par une mesure</strong>, pas par un test qui « a l’air
+plausible ».</li>
+<li><strong>Valider de bout en bout sur quelques scènes étiquetées avant le passage
+complet</strong> : ce bug a coûté 2,5 h de quota GPU (30 h par semaine).</li>
+<li><strong>Ne pas « améliorer » les entrées d’un modèle pré-entraîné</strong> (le bruit thermique).</li>
+<li><strong>Se méfier d’un réglage qui atteint pile l’objectif</strong> sur un petit échantillon.</li>
+</ul>
+<p><strong>Pourquoi 0,84 et 0,80 restent hors de portée.</strong> La moitié de la note de détection
+porte sur les objets à moins de 2 km de la côte : rochers, quais, petits bateaux
+collés aux structures, labels eux-mêmes incertains. La meilleure équipe d’xView3
+plafonnait autour de 0,64 sur l’équivalent de cette piste, avec un ensemble de
+12 réseaux. J’en ai utilisé <strong>un seul</strong>, sans augmentation au test, faute de quota
+GPU. Pour progresser : l’ensemble complet et les miroirs au test, des seuils par
+région, un affinage sur les scènes SARFish avec mes labels projetés, et un modèle de
+longueur dédié sur des vignettes à pleine résolution.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Compétitions : <a href="https://www.kaggle.com/competitions/sarfish-maritime-object-detection">détection</a>,
+<a href="https://www.kaggle.com/competitions/sarfish-vessel-length-regression">longueur</a></li>
+<li>Données : <a href="https://huggingface.co/datasets/ConnorLuckettDSTG/SARFish">SARFish sur Hugging Face</a>,
+métrique et outils : <a href="https://github.com/DIUx-xView/SARFish">dépôt SARFish</a></li>
+<li>Modèle de départ : <a href="https://github.com/BloodAxe/xView3-The-First-Place-Solution">solution gagnante xView3 (BloodAxe)</a></li>
+<li>CenterNet : Zhou, Wang, Krähenbühl, <em>Objects as Points</em> (2019)</li>
+</ul> </article>  <aside class="absolute start-full top-0 hidden h-full ps-8 min-[1340px]:block"> <div class="sticky top-20 w-56"> <nav aria-label="Sommaire" data-pagefind-ignore class="toc text-sm"><h2 class="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Sur cette page</h2><ul class="space-y-1 border-s border-border"><li style="--toc-indent:0rem"><a href="#1-la-compétition-en-bref" data-toc-link="1-la-compétition-en-bref" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">1. La compétition en bref</a></li><li style="--toc-indent:0rem"><a href="#2-ce-que-lon-doit-obtenir" data-toc-link="2-ce-que-lon-doit-obtenir" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">2. Ce que l’on doit obtenir</a></li><li style="--toc-indent:0rem"><a href="#3-des-données-brutes-à-lentrée-du-réseau" data-toc-link="3-des-données-brutes-à-lentrée-du-réseau" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3. Des données brutes à l’entrée du réseau</a></li><li style="--toc-indent:0.75rem"><a href="#31-lire-5-go-par-scène-sans-les-télécharger" data-toc-link="31-lire-5-go-par-scène-sans-les-télécharger" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.1 Lire 5 Go par scène sans les télécharger</a></li><li style="--toc-indent:0.75rem"><a href="#32-calibrer--des-comptes-numériques-à-la-rétrodiffusion" data-toc-link="32-calibrer--des-comptes-numériques-à-la-rétrodiffusion" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.2 Calibrer : des comptes numériques à la rétrodiffusion</a></li><li style="--toc-indent:0.75rem"><a href="#33-normaliser-comme-à-lentraînement" data-toc-link="33-normaliser-comme-à-lentraînement" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.3 Normaliser comme à l’entraînement</a></li><li style="--toc-indent:0.75rem"><a href="#34-découper-en-tuiles-et-recoller" data-toc-link="34-découper-en-tuiles-et-recoller" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.4 Découper en tuiles et recoller</a></li><li style="--toc-indent:0.75rem"><a href="#35-le-casse-tête-géométrique--du-grd-au-slc" data-toc-link="35-le-casse-tête-géométrique--du-grd-au-slc" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3.5 Le casse-tête géométrique : du GRD au SLC</a></li><li style="--toc-indent:0rem"><a href="#4-les-étapes-intermédiaires-image-par-image" data-toc-link="4-les-étapes-intermédiaires-image-par-image" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4. Les étapes intermédiaires, image par image</a></li><li style="--toc-indent:0rem"><a href="#5-voir-un-détecteur-apprendre--de-0-à-100" data-toc-link="5-voir-un-détecteur-apprendre--de-0-à-100" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">5. Voir un détecteur apprendre : de 0 à 100 %</a></li><li style="--toc-indent:0rem"><a href="#6-larchitecture-couche-par-couche" data-toc-link="6-larchitecture-couche-par-couche" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">6. L’architecture couche par couche</a></li><li style="--toc-indent:0rem"><a href="#7-les-sorties-et-le-décodage" data-toc-link="7-les-sorties-et-le-décodage" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">7. Les sorties et le décodage</a></li><li style="--toc-indent:0rem"><a href="#8-les-formules-et-à-quoi-elles-servent" data-toc-link="8-les-formules-et-à-quoi-elles-servent" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">8. Les formules et à quoi elles servent</a></li><li style="--toc-indent:0rem"><a href="#9-le-code-clé" data-toc-link="9-le-code-clé" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">9. Le code clé</a></li><li style="--toc-indent:0rem"><a href="#10-réglage-et-résultats" data-toc-link="10-réglage-et-résultats" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">10. Réglage et résultats</a></li><li style="--toc-indent:0.75rem"><a href="#un-seul-seuil-par-piste-contrôlé-sur-deux-moitiés" data-toc-link="un-seul-seuil-par-piste-contrôlé-sur-deux-moitiés" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Un seul seuil par piste, contrôlé sur deux moitiés</a></li><li style="--toc-indent:0.75rem"><a href="#trois-défauts-dans-la-métrique-officielle" data-toc-link="trois-défauts-dans-la-métrique-officielle" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Trois défauts dans la métrique officielle</a></li><li style="--toc-indent:0.75rem"><a href="#les-scores" data-toc-link="les-scores" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Les scores</a></li><li style="--toc-indent:0.75rem"><a href="#la-soumission-kaggle--un-correcteur-hors-service" data-toc-link="la-soumission-kaggle--un-correcteur-hors-service" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">La soumission Kaggle : un correcteur hors service</a></li><li style="--toc-indent:0rem"><a href="#11-ce-qui-na-pas-marché-et-ce-que-jen-retiens" data-toc-link="11-ce-qui-na-pas-marché-et-ce-que-jen-retiens" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">11. Ce qui n’a pas marché, et ce que j’en retiens</a></li><li style="--toc-indent:0rem"><a href="#sources" data-toc-link="sources" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Sources</a></li></ul></nav> </div> </aside> </div> <hr class="my-8 border-border"> <a href="https://github.com/fkdia23" target="_blank" rel="noopener noreferrer" class="flex justify-baseline gap-1.5 opacity-80 hover:text-accent sm:hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg><span>code source</span></a> <ul class="mt-4 mb-8 sm:my-8"> <li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/kaggle/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-2"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Kaggle</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/computer-vision/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-3"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Computer Vision</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/radar-sar/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-4"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Radar SAR</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/detection-dobjets/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-5"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Détection d&#39;objets</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/py-torch/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-6"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>PyTorch</span> </a> </li> </ul> <div id="btt-btn-container" class="fixed end-4 bottom-8 z-50 md:sticky md:end-auto md:float-end md:me-1 translate-y-14 opacity-0 transition duration-500"> <button data-button="back-to-top" class="group relative bg-background px-2 py-1 size-14 rounded-full shadow-xl md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg"> <span id="progress-indicator" class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"></span> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block rotate-90 md:hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span class="sr-only text-sm group-hover:text-accent md:not-sr-only"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 9l-4 -4" /><path d="M8 9l4 -4" /></svg> Haut de page </span> </button> </div> <script data-astro-rerun>
+  /** Scrolls the document to the top when
+   * the "Back to Top" button is clicked. */
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    // Attach click event handler for back-to-top button
+    backToTopBtn.addEventListener("click", () => {
+      document.body.scrollTop = 0; // For Safari
+      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    });
+
+    // Handle button visibility according to scroll position
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-14", !isVisible);
+        lastVisible = isVisible;
+      }
+    }
+
+    let ticking = false;
+    document.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+  backToTop();
+</script> <!-- <ShareLinks /> --> <!-- 
+    <hr class="my-6 border-dashed" /> --> <!-- Previous/Next Post Buttons --> <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">  <a href="/posts/maritime-watch-empreinte-navires" class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"> <div> <span>Post suivant</span> <div class="text-sm text-accent/85">Maritime Watch : suivre l&#39;empreinte environnementale des navires</div> </div> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block flex-none rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </div> </main> <footer class="w-full max-w-none border-t border-border px-4 mt-auto"> <div class="flex flex-col items-center gap-3 py-6"> <!-- Réseaux : surtout utiles sur mobile, où le header ne les affiche pas --> <!-- <ul class="flex items-center gap-1" aria-label={t("nav.socials")}>
+      {
+        SOCIALS.map(social => (
+          <li>
+            <a
+              href={social.href}
+              class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground [&>svg]:size-[1.1rem] [&>svg]:stroke-[1.75]"
+              title={social.linkTitle}
+              aria-label={social.linkTitle}
+              {...(social.href.startsWith("http") && {
+                target: "_blank",
+                rel: "noopener noreferrer",
+              })}
+            >
+              <social.icon />
+            </a>
+          </li>
+        ))
+      }
+    </ul> --> <p class="flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted-foreground"> <span>© 2026 Franklin KN</span> <span aria-hidden="true">·</span> <a href="/rss.xml" class="transition-colors hover:text-foreground">RSS</a> </p> </div> </footer>  </body></html> <script data-astro-rerun>
+  /** Create a progress indicator
+   *  at the top */
+  function createProgressBar() {
+    // Create the main container div
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    // Create the progress bar div
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    // Append the progress bar to the progress container
+    progressContainer.appendChild(progressBar);
+
+    // Append the progress container to the document body or any other desired parent element
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  /** Update the progress bar
+   *  when user scrolls */
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  /** Attaches links to headings in the document,
+   *  allowing sharing of sections easily */
+  function addHeadingLinks() {
+    // Uniquement les titres de l'article (pas le sommaire ni les listes)
+    const headings = Array.from(
+      document.querySelectorAll(
+        "#article h2[id], #article h3[id], #article h4[id], #article h5[id], #article h6[id]"
+      )
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  /** Attaches copy buttons to code blocks in the document,
+   * allowing users to copy code easily. */
+  function attachCopyButtons() {
+    const isEnglish = document.documentElement.lang === "en";
+    const copyButtonLabel = isEnglish ? "Copy" : "Copier";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      // Check if --file-name-offset custom property exists
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      // Determine the top positioning class
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      // wrap codebock with relative parent element
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      // visual feedback that task is completed
+      button.innerText = isEnglish ? "Copied" : "Copié";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Sommaire dynamique : surligne la section visible
+   *  pendant le défilement (scroll-spy). */
+  function setupTableOfContents() {
+    const links = Array.from(document.querySelectorAll("[data-toc-link]"));
+    if (!links.length) return;
+
+    const headings = links
+      .map(link => document.getElementById(link.getAttribute("data-toc-link")))
+      .filter(Boolean);
+
+    let activeId = null;
+    function setActive(id) {
+      if (id === activeId) return;
+      activeId = id;
+      for (const link of links) {
+        const isActive = link.getAttribute("data-toc-link") === id;
+        link.classList.toggle("toc-active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    }
+
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        let current = headings[0]?.id ?? null;
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top <= 120) {
+            current = heading.id;
+          } else {
+            break;
+          }
+        }
+        setActive(current);
+        ticking = false;
+      });
+    }
+
+    document.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+  setupTableOfContents();
+
+  /* Go to page start after page swap */
+  document.addEventListener("astro:after-swap", () =>
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
+  );
+</script>

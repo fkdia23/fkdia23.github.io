@@ -1,0 +1,1171 @@
+<!DOCTYPE html><html dir="ltr" lang="fr" class="scroll-smooth"> <head><meta charset="UTF-8"><!-- Couleurs du thème choisi par PUBLIC_THEME (src/utils/theme.ts) --><style data-theme-palette="ambre">:root,html[data-theme="light"]{--background:#faf9f6;--foreground:#1c1b19;--accent:#8a5e12;--muted:#efece4;--muted-foreground:#6b6a63;--border:#e3e0d7;--primary:#8a5e12;--primary-foreground:#faf9f6;--logo-badge:#8a5e12;--logo-mark:#faf9f6}html[data-theme="dark"]{--background:#18181b;--foreground:#e8e6e1;--accent:#d4a843;--muted:#27272a;--muted-foreground:#a1a09a;--border:#3a3a40;--primary:#d4a843;--primary-foreground:#18181b;--logo-badge:#d4a843;--logo-mark:#18181b}</style><meta name="viewport" content="width=device-width"><link rel="icon" href="/favicon.ico?v=5d1f06f2" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5d1f06f2"><link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5d1f06f2"><link rel="canonical" href="https://fkdia23.github.io/posts/kaggle-airbus/"><meta name="generator" content="Astro v5.16.6"><!-- General Meta Tags --><title>Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite | Franklin KN</title><meta name="title" content="Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite | Franklin KN"><meta name="description" content="Segmentation d'instances de navires sur 192 556 images satellite 768 × 768, dont 78 % sans navire. Un classifieur EfficientNet-B2 décide s'il y a un navire, un U-Net ResNet-34 dessine chaque coque, et le post-traitement est réglé avec la métrique exacte (F2 moyen sur les seuils d'IoU 0,5 à 0,95).
+"><meta name="author" content="Franklin KANA NGUEDIA"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph (WhatsApp, LinkedIn, Facebook…) --><meta property="og:type" content="article"><meta property="og:site_name" content="Franklin KN"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite | Franklin KN"><meta property="og:description" content="Segmentation d'instances de navires sur 192 556 images satellite 768 × 768, dont 78 % sans navire. Un classifieur EfficientNet-B2 décide s'il y a un navire, un U-Net ResNet-34 dessine chaque coque, et le post-traitement est réglé avec la métrique exacte (F2 moyen sur les seuils d'IoU 0,5 à 0,95).
+"><meta property="og:url" content="https://fkdia23.github.io/posts/kaggle-airbus/"><meta property="og:image" content="https://fkdia23.github.io/posts/kaggle-airbus/og.jpg"><meta property="og:image:alt" content="Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><!-- Article Published/Modified time --><meta property="article:published_time" content="2026-12-22T21:00:00.000Z"><meta property="article:modified_time" content="2026-12-22T21:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://fkdia23.github.io/posts/kaggle-airbus/"><meta name="twitter:title" content="Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite | Franklin KN"><meta name="twitter:description" content="Segmentation d'instances de navires sur 192 556 images satellite 768 × 768, dont 78 % sans navire. Un classifieur EfficientNet-B2 décide s'il y a un navire, un U-Net ResNet-34 dessine chaque coque, et le post-traitement est réglé avec la métrique exacte (F2 moyen sur les seuils d'IoU 0,5 à 0,95).
+"><meta name="twitter:image" content="https://fkdia23.github.io/posts/kaggle-airbus/og.jpg"><meta name="twitter:image:alt" content="Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite"><!-- Google JSON-LD Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite | Franklin KN","image":"https://fkdia23.github.io/posts/kaggle-airbus/og.jpg","datePublished":"2026-12-22T21:00:00.000Z","dateModified":"2026-12-22T21:00:00.000Z","inLanguage":"fr","author":[{"@type":"Person","name":"Franklin KANA NGUEDIA","url":"https://www.linkedin.com/in/franklin-kana-nguedia"}]}</script><!-- Enable RSS feed auto-discovery  --><!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery --><link rel="alternate" type="application/rss+xml" title="Franklin KN" href="https://fkdia23.github.io/rss.xml"><meta name="theme-color" content=""><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.QW52Ox2j.js"></script><script src="/toggle-theme.js"></script><link rel="stylesheet" href="/_astro/_path_.DFUhR9gI.css">
+<style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media(prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}[data-astro-transition-scope]{animation:none!important}}
+:where([data-astro-image]){object-fit:var(--fit);object-position:var(--pos);height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}
+</style><style>[data-astro-transition-scope="astro-spgivpee-1"] { view-transition-name: airbus-ship-detection-kaggle-segmenter-chaque-navire-sur-200-000-images-satellite; }@layer astro { ::view-transition-old(airbus-ship-detection-kaggle-segmenter-chaque-navire-sur-200-000-images-satellite) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(airbus-ship-detection-kaggle-segmenter-chaque-navire-sur-200-000-images-satellite) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(airbus-ship-detection-kaggle-segmenter-chaque-navire-sur-200-000-images-satellite) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(airbus-ship-detection-kaggle-segmenter-chaque-navire-sur-200-000-images-satellite) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-2"] { view-transition-name: kaggle; }@layer astro { ::view-transition-old(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(kaggle) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-2"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-2"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-3"] { view-transition-name: computer-vision; }@layer astro { ::view-transition-old(computer-vision) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(computer-vision) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(computer-vision) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(computer-vision) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-3"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-3"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-4"] { view-transition-name: segmentation; }@layer astro { ::view-transition-old(segmentation) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(segmentation) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(segmentation) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(segmentation) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-4"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-4"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-5"] { view-transition-name: u-net; }@layer astro { ::view-transition-old(u-net) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(u-net) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(u-net) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(u-net) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-5"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-5"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style><style>[data-astro-transition-scope="astro-36ssibgs-6"] { view-transition-name: py-torch; }@layer astro { ::view-transition-old(py-torch) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(py-torch) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(py-torch) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(py-torch) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-6"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-6"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-36ssibgs-6"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-36ssibgs-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-36ssibgs-6"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-36ssibgs-6"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body>  <!--
+  Header centré sur la colonne du contenu (comme sebastianraschka.com) :
+  1. [Franklin KN]  [réseaux]  |  [thème recherche archives]  [FR | EN]
+  2. [Posts  <tracks…>  Tags  À propos]
+  Quand les onglets dépassent, ils défilent : un fondu et une flèche signalent
+  ceux qui sont cachés (clic = défilement). Sur mobile, les réseaux passent
+  dans le pied de page. Le bouton de thème reste unique : toggle-theme.js
+  cible #theme-btn.
+--><header class="border-b border-border"> <a id="skip-to-content" href="#main-content" class="absolute start-16 -top-full z-50 rounded-md bg-background px-3 py-2 text-accent shadow transition-all focus:top-4"> Aller au contenu </a> <div class="mx-auto max-w-app px-4 pt-4"> <div class="flex items-center gap-x-2"> <a href="/" class="py-1 text-[1.45rem] leading-none font-normal tracking-[-0.03em] whitespace-nowrap sm:text-[1.625rem]" aria-label="Franklin KN, accueil"> Franklin<span class="text-accent"> KN</span> </a> <ul class="ms-2 hidden items-center gap-0.5 sm:flex" aria-label="Réseaux"> <li> <a href="https://github.com/fkdia23" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur GitHub" aria-label="Franklin KN sur GitHub" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg> </a> </li><li> <a href="https://www.linkedin.com/in/franklin-kana-nguedia" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur LinkedIn" aria-label="Franklin KN sur LinkedIn" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> </a> </li><li> <a href="https://huggingface.co/fknguedia" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur Hugging Face" aria-label="Franklin KN sur Hugging Face" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-hugging-face"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5.2 15.2a8 8 0 1 1 13.6 0" /><path d="M9 9.5v.01" /><path d="M15 9.5v.01" /><path d="M9.5 13a3 3 0 0 0 5 0" /><path d="M4 15.5c1 -1 2.5 -1 3.2 .2l1.3 2.3a1.7 1.7 0 0 1 -2.9 1.7l-2.1 -2.6a1.2 1.2 0 0 1 .5 -1.6z" /><path d="M20 15.5c-1 -1 -2.5 -1 -3.2 .2l-1.3 2.3a1.7 1.7 0 0 0 2.9 1.7l2.1 -2.6a1.2 1.2 0 0 0 -.5 -1.6z" /><path d="M9.5 19.6a8 8 0 0 0 5 0" /></svg> </a> </li><li> <a href="mailto:fknguedia@gmail.com" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Écrire à Franklin KN" aria-label="Écrire à Franklin KN"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-mail"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" /><path d="M3 7l9 6l9 -6" /></svg> </a> </li> </ul> <span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span> <div class="ms-auto flex items-center gap-0.5 sm:ms-0"> <button id="theme-btn" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75] relative" title="Mode clair / sombre" aria-label="auto" aria-live="polite"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg> </button> <a href="/search/" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" aria-label="Rechercher" title="Rechercher"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg> </a> <a href="/archives/" class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" aria-label="Archives" title="Archives"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-archive"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> </a> <!-- Langue : la page équivalente dans l'autre langue --> <ul class="ms-1.5 flex items-center rounded-md border border-border p-0.5 text-xs font-semibold" aria-label="Langue"> <li> <span class="block rounded bg-muted px-1.5 py-0.5 text-foreground uppercase" aria-current="true" title="Français"> fr </span> </li><li> <a href="/en/posts/" hreflang="en" lang="en" title="English" class="block rounded px-1.5 py-0.5 text-muted-foreground uppercase transition-colors hover:text-foreground"> en </a> </li> </ul> </div> </div> <div class="relative"> <button type="button" data-nav-prev hidden class="absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&#38;>svg]:size-4 start-0" aria-label="Onglets précédents" title="Onglets précédents"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> </button> <nav id="nav-menu" aria-label="Navigation principale" class="nav-scroll -mx-1 mt-1 overflow-x-auto" data-nav-scroll> <ul class="flex w-max items-center gap-x-5 px-1 pt-1.5 pb-3 text-[0.95rem]"> <li> <a href="/posts/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground active-nav" aria-current="page"> Posts </a> </li><li> <a href="/knowledge/llm-from-scratch/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM From Scratch </a> </li><li> <a href="/knowledge/llm-reasoning/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM Reasoning </a> </li><li> <a href="/knowledge/llm-post-training/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM Post-Training </a> </li><li> <a href="/tags/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> Tags </a> </li><li> <a href="/about/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> À propos </a> </li> </ul> </nav> <button type="button" data-nav-next hidden class="absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&#38;>svg]:size-4 end-0" aria-label="Onglets suivants" title="Onglets suivants"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </button> </div> </div> </header> <script type="module">function f(){const e=document.querySelector("[data-nav-scroll]");if(!e)return;const o=document.querySelector("[data-nav-prev]"),n=document.querySelector("[data-nav-next]"),r=()=>{const d=e.scrollWidth-e.clientWidth,l=e.scrollLeft>2,i=e.scrollLeft<d-2;e.dataset.fade=[l&&"left",i&&"right"].filter(Boolean).join(" "),o&&(o.hidden=!l),n&&(n.hidden=!i)},s=e.querySelector('[aria-current="page"]');s&&e.scrollWidth>e.clientWidth&&(e.scrollLeft=s.offsetLeft-(e.clientWidth-s.offsetWidth)/2),r();const c=new AbortController,{signal:t}=c,a=()=>Math.max(120,e.clientWidth*.6);o?.addEventListener("click",()=>e.scrollBy({left:-a(),behavior:"smooth"}),{signal:t}),n?.addEventListener("click",()=>e.scrollBy({left:a(),behavior:"smooth"}),{signal:t}),e.addEventListener("scroll",r,{passive:!0,signal:t}),window.addEventListener("resize",r,{passive:!0,signal:t}),document.addEventListener("astro:before-swap",()=>c.abort(),{once:!0,signal:t})}document.addEventListener("astro:page-load",f);</script> <div class="mx-auto flex w-full max-w-app items-center justify-start px-2"><a id="back-button" href="/" class="group inline-block hover:text-accent focus-outline mt-8 mb-2 flex hover:text-foreground/75"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg><span>Retour</span></a></div><script type="module">function o(){const t=document.querySelector("#back-button"),e=sessionStorage.getItem("backUrl");e&&t&&(t.href=e)}document.addEventListener("astro:page-load",o);o();</script> <main id="main-content" class="mx-auto w-full max-w-app px-4 pb-12" data-pagefind-body>  <figure class="overflow-hidden rounded-lg border border-border bg-muted"> <img src="/_astro/kaggle-airbus.CQ7LueEb_Z1PRPzT.webp" srcset="/_astro/kaggle-airbus.CQ7LueEb_2cNXlA.webp 640w, /_astro/kaggle-airbus.CQ7LueEb_Z1Q6J9T.webp 960w, /_astro/kaggle-airbus.CQ7LueEb_1mUhF5.webp 1280w" alt="Images satellite de mer avec un masque coloré sur chaque navire" sizes="(min-width: 768px) 736px, 100vw" loading="eager" decoding="async" fetchpriority="auto" style="--fit: cover; --pos: center;" data-astro-image="constrained" width="1600" height="900" class="w-full"> </figure>  <p class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"> <a href="/posts/?categorie=kaggle" class="font-semibold tracking-wide text-accent uppercase hover:underline"> Kaggle </a>  </p> <h1 class="mt-3 inline-block text-[2rem] leading-[1.12] font-bold tracking-tight sm:text-[2.75rem]" data-astro-transition-scope="astro-spgivpee-1"> Airbus Ship Detection (Kaggle) : segmenter chaque navire sur 200 000 images satellite </h1> <p class="mt-4 text-lg leading-relaxed text-muted-foreground sm:text-xl"> Segmentation d&#39;instances de navires sur 192 556 images satellite 768 × 768, dont 78 % sans navire. Un classifieur EfficientNet-B2 décide s&#39;il y a un navire, un U-Net ResNet-34 dessine chaque coque, et le post-traitement est réglé avec la métrique exacte (F2 moyen sur les seuils d&#39;IoU 0,5 à 0,95).
+ </p> <div class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1"> <div class="flex items-center opacity-80 gap-x-2"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 min-w-[1.375rem]"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M7 14h.013" /><path d="M10.01 14h.005" /><path d="M13.01 14h.005" /><path d="M16.015 14h.005" /><path d="M13.015 17h.005" /><path d="M7.01 17h.005" /><path d="M10.01 17h.005" /></svg>  <time class="text-sm sm:text-base" datetime="2026-12-22T21:00:00.000Z">22 déc. 2026</time> </div>  <span aria-hidden="true" class="text-muted-foreground">
+·
+</span> <span class="text-sm text-muted-foreground"> 14 min de lecture </span>  </div> <div class="mt-5 flex flex-wrap gap-2"> <a href="https://www.kaggle.com/competitions/airbus-ship-detection" target="_blank" rel="noopener noreferrer" class="btn btn-secondary py-1.5"> Kaggle <span aria-hidden="true">↗</span> </a> </div>  <details class="group mt-6 rounded-md border border-border bg-muted/30 px-4 py-3 min-[1340px]:hidden"> <summary class="cursor-pointer list-none text-sm font-semibold tracking-wide text-foreground uppercase select-none"> Sur cette page </summary> <div class="mt-3"> <nav aria-label="Sommaire" data-pagefind-ignore class="toc text-sm"><ul class="space-y-1 border-s border-border"><li style="--toc-indent:0rem"><a href="#1-la-compétition-en-bref" data-toc-link="1-la-compétition-en-bref" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">1. La compétition en bref</a></li><li style="--toc-indent:0rem"><a href="#2-ce-que-lon-doit-obtenir" data-toc-link="2-ce-que-lon-doit-obtenir" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">2. Ce que l’on doit obtenir</a></li><li style="--toc-indent:0rem"><a href="#3-des-données-brutes-au-fichier-de-soumission" data-toc-link="3-des-données-brutes-au-fichier-de-soumission" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3. Des données brutes au fichier de soumission</a></li><li style="--toc-indent:0rem"><a href="#4-larchitecture-couche-par-couche" data-toc-link="4-larchitecture-couche-par-couche" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4. L’architecture couche par couche</a></li><li style="--toc-indent:0.75rem"><a href="#41-le-classifieur---y-a-t-il-au-moins-un-navire-" data-toc-link="41-le-classifieur---y-a-t-il-au-moins-un-navire-" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4.1 Le classifieur : « y a-t-il au moins un navire ? »</a></li><li style="--toc-indent:0.75rem"><a href="#42-le-segmenteur--un-masque-par-pixel" data-toc-link="42-le-segmenteur--un-masque-par-pixel" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4.2 Le segmenteur : un masque par pixel</a></li><li style="--toc-indent:0.75rem"><a href="#43-enchaînement-à-linférence" data-toc-link="43-enchaînement-à-linférence" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4.3 Enchaînement à l’inférence</a></li><li style="--toc-indent:0rem"><a href="#5-les-formules-et-à-quoi-elles-servent" data-toc-link="5-les-formules-et-à-quoi-elles-servent" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">5. Les formules et à quoi elles servent</a></li><li style="--toc-indent:0rem"><a href="#6-voir-le-u-net-apprendre--de-0-à-100" data-toc-link="6-voir-le-u-net-apprendre--de-0-à-100" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">6. Voir le U-Net apprendre : de 0 à 100 %</a></li><li style="--toc-indent:0rem"><a href="#7-le-code-clé" data-toc-link="7-le-code-clé" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">7. Le code clé</a></li><li style="--toc-indent:0rem"><a href="#8-hyperparamètres" data-toc-link="8-hyperparamètres" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">8. Hyperparamètres</a></li><li style="--toc-indent:0rem"><a href="#9-résultats" data-toc-link="9-résultats" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">9. Résultats</a></li><li style="--toc-indent:0rem"><a href="#10-ce-que-jen-retiens" data-toc-link="10-ce-que-jen-retiens" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">10. Ce que j’en retiens</a></li><li style="--toc-indent:0rem"><a href="#sources" data-toc-link="sources" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Sources</a></li></ul></nav> </div> </details> <div class="relative"> <article id="article" class="app-prose mx-auto mt-8 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"> <p><strong>En bref :</strong> sur des images satellite optiques, il faut dessiner le <strong>masque de
+chaque navire</strong>, séparément. Le piège est statistique : <strong>78 % des images ne
+contiennent aucun navire</strong>, et une seule fausse alarme sur une image vide vaut zéro.
+J’ai donc construit deux réseaux entraînés en parallèle sur les deux GPU de Kaggle :
+un <strong>classifieur</strong> (EfficientNet-B2) qui répond « y a-t-il au moins un navire ? »,
+puis un <strong>U-Net</strong> (encodeur ResNet-34) qui segmente les images retenues. Les seuils
+sont réglés sur une validation avec la métrique exacte de la compétition.
+<strong>Statut :</strong> la chaîne est complète et validée en local ; la note Kaggle viendra du
+prochain passage GPU (section 9).</p>
+<!-- AIRBUS-SCORE-BREF -->
+<h2 id="1-la-compétition-en-bref">1. La compétition en bref</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Critère</th><th>Détail</th></tr></thead><tbody><tr><td><strong>Compétition</strong></td><td>Airbus Ship Detection Challenge (Kaggle, 2018)</td></tr><tr><td><strong>Images</strong></td><td>satellites SPOT, RVB, 768 × 768 pixels (~1,5 m par pixel)</td></tr><tr><td><strong>Entraînement</strong></td><td>192 556 images, 81 723 navires annotés</td></tr><tr><td><strong>Test</strong></td><td>15 606 images</td></tr><tr><td><strong>Tâche</strong></td><td>un masque par navire, encodé en <em>run-length</em> (RLE)</td></tr><tr><td><strong>Métrique</strong></td><td>F2 moyen sur les seuils d’IoU 0,50 à 0,95, moyenné sur les images</td></tr><tr><td><strong>Contrainte</strong></td><td>GPU Kaggle : 2 × T4, 30 h par semaine</td></tr><tr><td><strong>Mon objectif</strong></td><td>0,75</td></tr><tr><td><strong>Mon résultat</strong></td><td>en attente du passage GPU sur Kaggle (section 9)</td></tr></tbody></table>
+<!-- AIRBUS-SCORE-TABLE -->
+<h2 id="2-ce-que-lon-doit-obtenir">2. Ce que l’on doit obtenir</h2>
+<p><img src="/assets/images/kaggle-airbus/01_objectif_verite_terrain.jpg" alt="Dix images de validation avec leurs masques vrais : une couleur et un cadre par navire, de zéro à douze navires par image"></p>
+<p><em>Vérité terrain sur des images de validation. Chaque navire a son propre masque. Les
+navires à quai (4ᵉ image) et les petits bateaux (5ᵉ, 8ᵉ) sont les cas difficiles ;
+les deux dernières images sont vides : la seule bonne réponse est de ne rien
+prédire.</em></p>
+<p>La répartition du jeu d’entraînement explique toute la stratégie :</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Navires par image</th><th>Images</th><th>Part</th></tr></thead><tbody><tr><td>0</td><td>150 000</td><td>77,9 %</td></tr><tr><td>1</td><td>27 104</td><td>14,1 %</td></tr><tr><td>2</td><td>7 674</td><td>4,0 %</td></tr><tr><td>3 à 5</td><td>5 501</td><td>2,9 %</td></tr><tr><td>6 à 15</td><td>2 277</td><td>1,2 %</td></tr></tbody></table>
+<p>Un masque est décrit par un <strong>RLE</strong> : « à partir du pixel 12 345, 7 pixels à 1, puis
+à partir du pixel 13 113, 9 pixels… », les pixels étant numérotés <strong>colonne par
+colonne</strong>. Annotations et soumission ont le même format : une ligne par navire, et
+une ligne vide pour une image sans navire (extrait réel du fichier d’annotations) :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>ImageId,EncodedPixels</span></span>
+<span class="line"><span>000155de5.jpg,264661 17 265429 33 266197 33 266965 33 ...</span></span>
+<span class="line"><span>00003e153.jpg,</span></span></code></pre>
+<h2 id="3-des-données-brutes-au-fichier-de-soumission">3. Des données brutes au fichier de soumission</h2>
+<p><img src="/assets/images/kaggle-airbus/A_pipeline.png" alt="Chaîne Airbus : annotations et images, découpage entraînement/validation, classifieur et segmenteur en parallèle, réglage sur la validation, puis test, composantes connexes et fichier de soumission"></p>
+<p><strong>La stratégie, étape par étape :</strong></p>
+<ol>
+<li><strong>Regrouper</strong> les 231 723 lignes d’annotations par image (une liste de RLE par
+image, vide si aucun navire). Une image corrompue connue est écartée.</li>
+<li><strong>Découper</strong> : 5 % des images en validation, tirées séparément parmi les vides et
+les non-vides (même proportion des deux côtés), graine fixée à 42. Le découpage se
+fait <strong>par image</strong> : aucun navire n’est à la fois en entraînement et en validation.</li>
+<li><strong>Classifieur</strong> : à chaque époque, toutes les images avec navires et <strong>autant</strong>
+d’images vides tirées au hasard. Sans cet équilibrage, le réseau apprendrait à
+répondre « vide » partout (78 % de bonnes réponses sans rien apprendre).</li>
+<li><strong>Segmenteur</strong> : uniquement les images avec navires, en <strong>recadrages 384 × 384
+centrés sur un navire</strong> 80 % du temps (un navire occupe souvent moins de 0,1 % de
+l’image).</li>
+<li><strong>Augmentations</strong> : rotations de 90° et miroirs (vu d’en haut, un navire n’a pas
+d’orientation privilégiée), légère variation de luminosité et de contraste.</li>
+<li><strong>Ingénierie</strong> : les JPEG sont <strong>décodés sur le GPU</strong> (nvJPEG via torchvision) et
+augmentés sur le GPU, en précision mixte fp16. Les 4 CPU de Kaggle ne suivraient pas
+deux GPU.</li>
+<li><strong>Réglage</strong> : sur la validation, la métrique exacte est calculée pour une grille
+de seuils (classifieur, binarisation, aire minimale). Le meilleur réglage est
+appliqué au test.</li>
+</ol>
+<h2 id="4-larchitecture-couche-par-couche">4. L’architecture couche par couche</h2>
+<h3 id="41-le-classifieur---y-a-t-il-au-moins-un-navire-">4.1 Le classifieur : « y a-t-il au moins un navire ? »</h3>
+<p><img src="/assets/images/kaggle-airbus/C_architecture_classifieur.png" alt="EfficientNet-B2 : image réduite à 512, stem, sept étages MBConv jusqu&#x27;à 352 × 16², conv 1 × 1, pooling global et couche linéaire vers une probabilité"></p>
+<p>Dimensions <strong>mesurées</strong> par un passage avant sur une image 512 × 512 :</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>Bloc</th><th>Entrée</th><th>Sortie</th><th>Paramètres</th></tr></thead><tbody><tr><td>0</td><td>Image RVB réduite (moyenne par zones)</td><td>3 × 768²</td><td>3 × 512²</td><td>—</td></tr><tr><td>1</td><td>Stem : conv 3 × 3, pas 2 + BN + SiLU</td><td>3 × 512²</td><td>32 × 256²</td><td>928</td></tr><tr><td>2</td><td>Étage 1 : 2 MBConv</td><td>32 × 256²</td><td>16 × 256²</td><td>2 060</td></tr><tr><td>3</td><td>Étage 2 : 3 MBConv, pas 2</td><td>16 × 256²</td><td>24 × 128²</td><td>27 424</td></tr><tr><td>4</td><td>Étage 3 : 3 MBConv, pas 2</td><td>24 × 128²</td><td>48 × 64²</td><td>103 134</td></tr><tr><td>5</td><td>Étage 4 : 4 MBConv, pas 2</td><td>48 × 64²</td><td>88 × 32²</td><td>421 550</td></tr><tr><td>6</td><td>Étage 5 : 4 MBConv</td><td>88 × 32²</td><td>120 × 32²</td><td>862 768</td></tr><tr><td>7</td><td>Étage 6 : 5 MBConv, pas 2</td><td>120 × 32²</td><td>208 × 16²</td><td>3 048 878</td></tr><tr><td>8</td><td>Étage 7 : 2 MBConv</td><td>208 × 16²</td><td>352 × 16²</td><td>2 735 820</td></tr><tr><td>9</td><td>conv 1 × 1 + BN + SiLU</td><td>352 × 16²</td><td>1408 × 16²</td><td>498 432</td></tr><tr><td>10</td><td>Pooling moyen global</td><td>1408 × 16²</td><td>1408</td><td>0</td></tr><tr><td>11</td><td>Linéaire → logit, puis sigmoïde</td><td>1408</td><td>1</td><td>1 409</td></tr><tr><td></td><td><strong>Total</strong></td><td></td><td></td><td><strong>7 702 403</strong></td></tr></tbody></table>
+<h3 id="42-le-segmenteur--un-masque-par-pixel">4.2 Le segmenteur : un masque par pixel</h3>
+<p><img src="/assets/images/kaggle-airbus/B_architecture_unet.png" alt="U-Net ResNet-34 : encodeur de 768² à 24², décodeur à cinq blocs avec connexions de saut, tête vers une carte de logits 768²"></p>
+<p>Dimensions <strong>mesurées</strong> sur une image entière 768 × 768 (l’entraînement utilise des
+recadrages 384 × 384 : toutes les tailles sont alors divisées par deux) :</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>Bloc</th><th>Entrée</th><th>Sortie</th><th>Paramètres</th></tr></thead><tbody><tr><td>0</td><td>Image RVB normalisée ImageNet</td><td>—</td><td>3 × 768²</td><td>—</td></tr><tr><td>1</td><td>conv 7 × 7, pas 2 + BN + ReLU</td><td>3 × 768²</td><td>64 × 384²</td><td>9 536</td></tr><tr><td>2</td><td>max-pool 3 × 3, pas 2</td><td>64 × 384²</td><td>64 × 192²</td><td>0</td></tr><tr><td>3</td><td>layer1 : 3 blocs résiduels</td><td>64 × 192²</td><td>64 × 192²</td><td>221 952</td></tr><tr><td>4</td><td>layer2 : 4 blocs résiduels, pas 2</td><td>64 × 192²</td><td>128 × 96²</td><td>1 116 416</td></tr><tr><td>5</td><td>layer3 : 6 blocs résiduels, pas 2</td><td>128 × 96²</td><td>256 × 48²</td><td>6 822 400</td></tr><tr><td>6</td><td>layer4 : 3 blocs résiduels, pas 2</td><td>256 × 48²</td><td>512 × 24²</td><td>13 114 368</td></tr><tr><td>7</td><td>Décodeur 1 : ×2 + concat. layer3 + 2 conv</td><td>512 × 24² + 256 × 48²</td><td>256 × 48²</td><td>2 360 320</td></tr><tr><td>8</td><td>Décodeur 2 : ×2 + concat. layer2 + 2 conv</td><td>256 × 48² + 128 × 96²</td><td>128 × 96²</td><td>590 336</td></tr><tr><td>9</td><td>Décodeur 3 : ×2 + concat. layer1 + 2 conv</td><td>128 × 96² + 64 × 192²</td><td>64 × 192²</td><td>147 712</td></tr><tr><td>10</td><td>Décodeur 4 : ×2 + concat. conv 7 × 7 + 2 conv</td><td>64 × 192² + 64 × 384²</td><td>32 × 384²</td><td>46 208</td></tr><tr><td>11</td><td>Décodeur 5 : ×2 + 2 conv</td><td>32 × 384²</td><td>16 × 768²</td><td>6 976</td></tr><tr><td>12</td><td>Tête : conv 3 × 3 → 1 canal</td><td>16 × 768²</td><td>1 × 768²</td><td>145</td></tr><tr><td></td><td><strong>Total</strong></td><td></td><td></td><td><strong>24 436 369</strong></td></tr></tbody></table>
+<p>Chaque bloc résiduel de ResNet : deux conv 3 × 3 avec BN et ReLU, et l’entrée
+ajoutée à la sortie (le réseau apprend une correction plutôt qu’une transformation
+complète, ce qui rend les réseaux profonds entraînables). L’encodeur est
+<strong>pré-entraîné sur ImageNet</strong> : il sait déjà reconnaître bords, textures et formes ;
+l’entraînement lui apprend surtout ce qu’est une coque.</p>
+<h3 id="43-enchaînement-à-linférence">4.3 Enchaînement à l’inférence</h3>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>image 3 × 768²</span></span>
+<span class="line"><span>  └─ classifieur (3 × 512²)  →  p = P(au moins un navire)</span></span>
+<span class="line"><span>       ├─ p &#x3C; seuil_cls  →  ligne vide : « pas de navire »</span></span>
+<span class="line"><span>       └─ p ≥ seuil_cls  →  U-Net (3 × 768²) → probabilités 1 × 768²</span></span>
+<span class="line"><span>                              → binarisation (> seuil_seg)</span></span>
+<span class="line"><span>                              → composantes connexes (8-voisins), aire ≥ aire_min</span></span>
+<span class="line"><span>                              → un RLE par composante = un navire</span></span></code></pre>
+<p>Les deux réseaux utilisent une <strong>augmentation au test</strong> : la prédiction est la
+moyenne sur l’image et ses miroirs.</p>
+<h2 id="5-les-formules-et-à-quoi-elles-servent">5. Les formules et à quoi elles servent</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Formule</th><th>À quoi elle sert</th></tr></thead><tbody><tr><td><code>BCE = −[y·log(p) + (1 − y)·log(1 − p)]</code></td><td>perte du classifieur, et terme « pixel par pixel » du segmenteur</td></tr><tr><td><code>Dice = (2·Σ p·y + 1) / (Σ p + Σ y + 1)</code></td><td>recouvrement entre masque prédit et masque vrai, insensible au déséquilibre (un navire = 0,1 % des pixels)</td></tr><tr><td><code>perte_seg = BCE + (1 − Dice)</code></td><td>la BCE stabilise le début, le Dice pousse à couvrir tout le navire</td></tr><tr><td><code>IoU = aire(A ∩ B) / aire(A ∪ B)</code></td><td>à partir de quel recouvrement un navire prédit « compte »</td></tr><tr><td><code>F2 = 5·TP / (5·TP + 4·FN + FP)</code></td><td>note à un seuil d’IoU : un navire manqué coûte 4 fois plus qu’une fausse alarme</td></tr><tr><td><code>score image = moyenne des F2 aux IoU 0,50 ; 0,55 ; … ; 0,95</code></td><td>récompense des contours précis, pas seulement « le navire est là »</td></tr><tr><td>image vide + aucune prédiction = 1 ; une fausse alarme = 0</td><td>d’où l’importance du classifieur</td></tr><tr><td><code>lr(t) = lr_max · ½ · (1 + cos(π · progression))</code> après échauffement linéaire</td><td>taux d’apprentissage : monte doucement, puis décroît en cosinus</td></tr></tbody></table>
+<p>Le <strong>Dice</strong> est la clé de la segmentation de petits objets : avec la BCE seule, un
+réseau qui prédit « mer » partout a déjà une perte très faible, puisque 99,9 % des
+pixels sont de la mer. Le Dice, lui, vaut 0 tant que le navire n’est pas couvert.</p>
+<h2 id="6-voir-le-u-net-apprendre--de-0-à-100">6. Voir le U-Net apprendre : de 0 à 100 %</h2>
+<p>Les images ci-dessous montrent la <strong>probabilité « navire »</strong> que le U-Net attribue à
+chaque pixel, sur 4 images de validation qu’il ne voit jamais, à 0, 25, 50, 75, 90 et
+100 % de l’entraînement. Le contour vert est la vérité.</p>
+<div class="callout callout-note" data-callout="note">
+<p class="callout-title">Note</p>
+<p>Démonstration locale (RTX 3050), pour pouvoir sauvegarder des images en cours de
+route : <strong>même recette</strong> que le modèle destiné à la soumission (U-Net ResNet-34 pré-entraîné,
+recadrages 384 centrés sur les navires, rotations et miroirs, perte BCE + Dice,
+AdamW et cosinus), mais sur 500 images seulement et 992 pas (16 époques, 4 minutes).
+Le segmenteur destiné à la soumission s’entraîne, lui, sur Kaggle, sur les
+40 429 images d’entraînement qui contiennent des navires.</p>
+</div>
+<p><img src="/assets/images/kaggle-airbus/02_progression_entrainement.jpg" alt="Progression de l&#x27;apprentissage sur quatre images de validation : à 0 % la carte est un bruit uniforme, à 25 % des taches floues apparaissent sur les navires, à partir de 50 % les masques épousent les coques ; la quatrième image, un port, reste difficile"></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Avancement</th><th>Pas</th><th>Dice image 1</th><th>Dice image 2</th><th>Dice image 3</th><th>Dice image 4 (port)</th></tr></thead><tbody><tr><td>0 %</td><td>0</td><td>0,01</td><td>0,01</td><td>0,03</td><td>0,11</td></tr><tr><td>25 %</td><td>248</td><td>0,39</td><td>0,10</td><td>0,80</td><td>0,19</td></tr><tr><td>50 %</td><td>496</td><td>0,63</td><td>0,30</td><td>0,86</td><td>0,26</td></tr><tr><td>75 %</td><td>744</td><td>0,90</td><td>0,76</td><td>0,93</td><td>0,14</td></tr><tr><td>90 %</td><td>893</td><td>0,89</td><td>0,61</td><td>0,87</td><td>0,15</td></tr><tr><td>100 %</td><td>992</td><td><strong>0,90</strong></td><td><strong>0,59</strong></td><td><strong>0,87</strong></td><td><strong>0,16</strong></td></tr></tbody></table>
+<p><strong>Ce que l’on lit :</strong></p>
+<ul>
+<li><strong>0 %</strong> : l’encodeur connaît ImageNet, mais le décodeur et la tête sont aléatoires :
+la carte est un bruit à ~0,5 partout ;</li>
+<li><strong>25 %</strong> : le réseau a compris « objet allongé et contrasté sur l’eau = navire »,
+mais les taches sont floues et débordent ;</li>
+<li><strong>50 à 75 %</strong> : les contours épousent les coques, les fausses taches disparaissent ;</li>
+<li><strong>90 à 100 %</strong> : le taux d’apprentissage tend vers 0, le modèle se stabilise ;</li>
+<li><strong>l’image 4 (un port)</strong> montre la limite d’un petit entraînement : le porte-avions à
+quai est confondu avec le quai, et des quais sont pris pour des navires. C’est
+exactement pour ces cas que le vrai modèle a besoin des 40 000 images avec navires.</li>
+</ul>
+<p><img src="/assets/images/kaggle-airbus/03_courbes_demo.png" alt="Courbes de la démonstration : perte d&#x27;entraînement par époque et Dice de validation aux six instantanés"></p>
+<!-- AIRBUS-KAGGLE-CURVES -->
+<h2 id="7-le-code-clé">7. Le code clé</h2>
+<p><strong>La perte du segmenteur :</strong></p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">def</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic"> dice_loss</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">(</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA">logits</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> y</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    p </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> logits</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">sigmoid</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    inter </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (p </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> y)</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">sum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, </span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">2</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, </span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">3</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">)</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    return</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> -</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> ((</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">2</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> *</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> inter </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">/</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (p</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">sum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, </span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">2</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, </span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">3</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">)</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> y</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">sum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, </span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">2</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, </span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">3</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">)</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">))</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">mean</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">loss </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> F</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">binary_cross_entropy_with_logits</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">logits</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> y</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> dice_loss</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">logits</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> y</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span></code></pre>
+<p><strong>La boucle d’entraînement</strong> (décodage JPEG sur GPU, recadrage, augmentations, fp16) :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> raw</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> mask</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> yx </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> loader</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                                   # octets JPEG + masque recadré</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> g </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> opt</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">param_groups</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        g</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">lr</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> cosine_lr</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">step</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> total</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> CFG</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">seg_lr</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> warmup</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">steps_per_epoch </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">//</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    full </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> gpu_decode</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">raw</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> dev</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                                # nvJPEG : [B, 3, 768, 768]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">stack</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">full</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">i, :, a:a </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> c, b:b </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> c</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic"> for</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> i, (a, b) </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478"> enumerate</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">yx.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">tolist</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">())</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    y </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> mask</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">to</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">dev</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">float</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:,</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874"> None</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    x</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> y </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> augment_batch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">x</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> y</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                                 # rotations 90°, miroirs, luminosité</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    x </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> normalize</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">x</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">contiguous</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0">memory_format</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">torch.channels_last</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    with</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> torch</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">autocast</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">cuda</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> dtype</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">torch.float16</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">):</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        logits </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> model</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">x</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">float</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    loss </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> F</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">binary_cross_entropy_with_logits</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">logits</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> y</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> dice_loss</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">logits</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> y</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    opt</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">zero_grad</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0">set_to_none</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874">True</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    scaler</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">scale</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">loss</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">backward</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">; scaler</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">step</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">opt</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">; scaler</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">update</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span></code></pre>
+<p><strong>La métrique exacte</strong>, pour régler les seuils sur la validation :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">def</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic"> f2_image</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">(</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA">pred_lbl</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> n_pred</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> gt_lbl</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> n_gt</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    if</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> n_gt </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">==</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> and</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> n_pred </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">==</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">        return</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1.0</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">                                             # image vide bien prédite</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    if</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> n_gt </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">==</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> or</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> n_pred </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">==</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">        return</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0.0</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    k </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (pred_lbl</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">astype</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">np.int64</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> *</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (n_gt </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> gt_lbl)</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">ravel</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    inter </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">bincount</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">k</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> minlength</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">(n_pred </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> (n_gt </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">)</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">reshape</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">n_pred </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> n_gt </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:,</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    ap </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">bincount</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">pred_lbl.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">ravel</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> minlength</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">n_pred </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    ag </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">bincount</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">gt_lbl.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">ravel</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> minlength</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">n_gt </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    iou </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> inter </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">/</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (ap</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[:,</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874"> None</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> ag</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#FF5874">None</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB"> :]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> -</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> inter </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1e-9</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">)  </span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># IoU de toutes les paires, en une passe</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    s </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0.0</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> t </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">arange</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0.5</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1.0</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 0.05</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">):</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        m </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> iou </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">></span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> t</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        tp </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#C5E478"> int</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">m.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">any</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">sum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">())</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">; fn </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> n_gt </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">-</span><span style="--shiki-light:#1976D2;--shiki-dark:#C5E478"> int</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">m.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">any</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">sum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">())</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">; fp </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> n_pred </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">-</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> tp</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">        s </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 5</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> *</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> tp </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">/</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">5</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> *</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> tp </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 4</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> *</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> fn </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">+</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> fp)</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    return</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> s </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">/</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 10</span></span></code></pre>
+<p><strong>Du masque aux navires, puis au RLE :</strong></p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">n</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> lbl </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> cv2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">connectedComponents</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">(prob </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">></span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> t_seg).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">astype</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">np.uint8</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> connectivity</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">8</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">ships </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD"> [</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">lbl </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">==</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> k </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> k </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478"> range</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> n</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic"> if</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> (lbl </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">==</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> k)</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">sum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> >=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> min_area</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">def</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic"> rle_encode</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">(</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA">mask</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    pixels </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">concatenate</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, mask.T.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">flatten</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">()</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">, </span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">]]</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">      # .T : numérotation colonne par colonne</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    runs </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">where</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">pixels</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">:</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> !=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> pixels</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">:</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">-</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">])</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">0</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> +</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 1</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    runs</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">1</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">::</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> -=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> runs</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[::</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C">2</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    return</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD"> "</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">join</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478">map</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#1976D2;--shiki-dark:#C5E478">str</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> runs</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">))</span></span></code></pre>
+<h2 id="8-hyperparamètres">8. Hyperparamètres</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Classifieur</th><th>Segmenteur</th></tr></thead><tbody><tr><td>Réseau</td><td>EfficientNet-B2 (ImageNet)</td><td>U-Net, encodeur ResNet-34 (ImageNet)</td></tr><tr><td>Entrée</td><td>image entière réduite à 512 × 512</td><td>recadrages 384 × 384</td></tr><tr><td>Données par époque</td><td>toutes les images avec navires + autant de vides</td><td>images avec navires</td></tr><tr><td>Époques max. / budget</td><td>6 / 70 min</td><td>14 / 95 min</td></tr><tr><td>Lot</td><td>32</td><td>24</td></tr><tr><td>Optimiseur</td><td>AdamW, lr 4·10⁻⁴, décroissance 10⁻⁴</td><td>AdamW, lr 3·10⁻⁴, décroissance 10⁻⁴</td></tr><tr><td>Planning</td><td>échauffement ¼ d’époque puis cosinus</td><td>échauffement ½ époque puis cosinus</td></tr><tr><td>Perte</td><td>BCE</td><td>BCE + Dice</td></tr><tr><td>Sauvegarde</td><td>meilleure AUC de validation</td><td>meilleur Dice de validation</td></tr><tr><td>Matériel</td><td>GPU 0 (T4)</td><td>GPU 1 (T4), en parallèle</td></tr></tbody></table>
+<h2 id="9-résultats">9. Résultats</h2>
+<!-- AIRBUS-RESULTATS -->
+<p><strong>Où en est le projet :</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Étape</th><th>Statut</th></tr></thead><tbody><tr><td>Données, découpage, métrique exacte, post-traitement</td><td>prêts</td></tr><tr><td>Architecture des deux réseaux (dimensions mesurées)</td><td>prête</td></tr><tr><td>Recette d’entraînement, validée en local</td><td>prête : Dice 0,87 à 0,90 sur les images de pleine mer après 4 minutes sur 500 images (section 6)</td></tr><tr><td>Entraînement complet sur Kaggle (2 × T4)</td><td><strong>bloqué au premier lancement, cause trouvée et corrigée</strong></td></tr><tr><td>Note Kaggle (objectif 0,75)</td><td>au prochain passage GPU</td></tr></tbody></table>
+<p><strong>Le premier lancement sur Kaggle s’est figé au bout de 28 secondes.</strong> Les
+processus qui lisent les images en parallèle (<em>workers</em> du <code>DataLoader</code>) renvoyaient
+des tenseurs PyTorch au processus principal. PyTorch les fait transiter par de la
+mémoire partagée identifiée par des descripteurs de fichiers. Dans le conteneur
+Kaggle (Python 3.13), cette transmission échoue :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>File ".../torch/multiprocessing/reductions.py", line 616, in reduce_storage</span></span>
+<span class="line"><span>    df = multiprocessing.reduction.DupFd(fd)</span></span>
+<span class="line"><span>OSError: [Errno 9] Bad file descriptor</span></span></code></pre>
+<p>Les <em>workers</em> meurent, le processus principal attend des lots qui n’arriveront
+jamais, et le notebook tourne à vide jusqu’à sa limite de 12 heures, sans rien
+écrire. <strong>Correctif :</strong> les <em>workers</em> ne renvoient plus que des tableaux numpy (copiés
+tels quels, sans mémoire partagée) ; la conversion en tenseurs se fait dans le
+processus principal, juste avant le décodage sur GPU. La stratégie de partage est en
+plus basculée sur <code>file_system</code>. Le chargement corrigé est testé en local pour les deux
+réseaux.</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478"> __getitem__</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">(</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA">self</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> i</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    data </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">fromfile</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#8EACE3">self</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">.folder </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">/</span><span style="--shiki-light:#212121;--shiki-dark:#8EACE3"> self</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">.ids</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">i</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">]</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#D7DBE0"> dtype</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">np.uint8</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">   # octets JPEG, en numpy</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#82AAFF">    ...</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    return</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> data</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> mask</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">copy</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(),</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> np</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">array</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">[</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">y0, x0</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">],</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> np.int64</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic">          # aucun tenseur dans le worker</span></span></code></pre>
+<p>Le quota GPU hebdomadaire de Kaggle (30 h) étant épuisé jusqu’au 26 décembre, la
+note officielle sera ajoutée ici après le prochain passage.</p>
+<h2 id="10-ce-que-jen-retiens">10. Ce que j’en retiens</h2>
+<ul>
+<li><strong>Lire la métrique avant de choisir le modèle.</strong> Avec 78 % d’images vides et une
+note de 0 pour une seule fausse alarme, « décider s’il y a un navire » pèse autant
+que « bien le dessiner ». D’où deux réseaux spécialisés plutôt qu’un seul.</li>
+<li><strong>Régler le post-traitement avec la métrique exacte</strong>, pas avec un substitut
+(Dice, précision) : seuils et aire minimale changent beaucoup la note finale.</li>
+<li><strong>Le goulot n’est pas toujours le GPU</strong> : décoder les JPEG sur le processeur
+graphique a rendu possible l’entraînement de deux réseaux en parallèle sur une
+machine à 4 CPU.</li>
+<li><strong>Le Dice pour les petits objets</strong> : sans lui, un segmenteur apprend vite à ne
+prédire que de la mer.</li>
+<li><strong>Tester le chargement des données dans le vrai conteneur avant le passage
+complet.</strong> Quelques lots sur un notebook CPU (gratuit) auraient révélé le blocage
+des <em>workers</em> sans consommer d’heures GPU.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Compétition : <a href="https://www.kaggle.com/competitions/airbus-ship-detection">Airbus Ship Detection Challenge</a></li>
+<li>U-Net : Ronneberger, Fischer, Brox, <em>U-Net: Convolutional Networks for Biomedical Image Segmentation</em> (2015)</li>
+<li>EfficientNet : Tan, Le, <em>EfficientNet: Rethinking Model Scaling for CNNs</em> (2019)</li>
+<li>ResNet : He <em>et al.</em>, <em>Deep Residual Learning for Image Recognition</em> (2016)</li>
+<li>Bibliothèques : <a href="https://github.com/qubvel-org/segmentation_models.pytorch">segmentation-models-pytorch</a>, <a href="https://github.com/huggingface/pytorch-image-models">timm</a></li>
+</ul> </article>  <aside class="absolute start-full top-0 hidden h-full ps-8 min-[1340px]:block"> <div class="sticky top-20 w-56"> <nav aria-label="Sommaire" data-pagefind-ignore class="toc text-sm"><h2 class="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Sur cette page</h2><ul class="space-y-1 border-s border-border"><li style="--toc-indent:0rem"><a href="#1-la-compétition-en-bref" data-toc-link="1-la-compétition-en-bref" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">1. La compétition en bref</a></li><li style="--toc-indent:0rem"><a href="#2-ce-que-lon-doit-obtenir" data-toc-link="2-ce-que-lon-doit-obtenir" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">2. Ce que l’on doit obtenir</a></li><li style="--toc-indent:0rem"><a href="#3-des-données-brutes-au-fichier-de-soumission" data-toc-link="3-des-données-brutes-au-fichier-de-soumission" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">3. Des données brutes au fichier de soumission</a></li><li style="--toc-indent:0rem"><a href="#4-larchitecture-couche-par-couche" data-toc-link="4-larchitecture-couche-par-couche" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4. L’architecture couche par couche</a></li><li style="--toc-indent:0.75rem"><a href="#41-le-classifieur---y-a-t-il-au-moins-un-navire-" data-toc-link="41-le-classifieur---y-a-t-il-au-moins-un-navire-" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4.1 Le classifieur : « y a-t-il au moins un navire ? »</a></li><li style="--toc-indent:0.75rem"><a href="#42-le-segmenteur--un-masque-par-pixel" data-toc-link="42-le-segmenteur--un-masque-par-pixel" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4.2 Le segmenteur : un masque par pixel</a></li><li style="--toc-indent:0.75rem"><a href="#43-enchaînement-à-linférence" data-toc-link="43-enchaînement-à-linférence" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">4.3 Enchaînement à l’inférence</a></li><li style="--toc-indent:0rem"><a href="#5-les-formules-et-à-quoi-elles-servent" data-toc-link="5-les-formules-et-à-quoi-elles-servent" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">5. Les formules et à quoi elles servent</a></li><li style="--toc-indent:0rem"><a href="#6-voir-le-u-net-apprendre--de-0-à-100" data-toc-link="6-voir-le-u-net-apprendre--de-0-à-100" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">6. Voir le U-Net apprendre : de 0 à 100 %</a></li><li style="--toc-indent:0rem"><a href="#7-le-code-clé" data-toc-link="7-le-code-clé" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">7. Le code clé</a></li><li style="--toc-indent:0rem"><a href="#8-hyperparamètres" data-toc-link="8-hyperparamètres" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">8. Hyperparamètres</a></li><li style="--toc-indent:0rem"><a href="#9-résultats" data-toc-link="9-résultats" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">9. Résultats</a></li><li style="--toc-indent:0rem"><a href="#10-ce-que-jen-retiens" data-toc-link="10-ce-que-jen-retiens" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">10. Ce que j’en retiens</a></li><li style="--toc-indent:0rem"><a href="#sources" data-toc-link="sources" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Sources</a></li></ul></nav> </div> </aside> </div> <hr class="my-8 border-border"> <a href="https://github.com/fkdia23" target="_blank" rel="noopener noreferrer" class="flex justify-baseline gap-1.5 opacity-80 hover:text-accent sm:hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg><span>code source</span></a> <ul class="mt-4 mb-8 sm:my-8"> <li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/kaggle/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-2"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Kaggle</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/computer-vision/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-3"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Computer Vision</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/segmentation/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-4"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>Segmentation</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/u-net/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-5"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>U-Net</span> </a> </li><li class="group inline-block group-hover:cursor-pointer my-1 underline-offset-4"> <a href="/tags/py-torch/" class="relative inline-flex items-center gap-0.5 pe-2 text-lg text-muted-foreground transition-colors group-hover:text-accent text-sm" data-astro-transition-scope="astro-36ssibgs-6"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 opacity-70 size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 9l14 0" /><path d="M5 15l14 0" /><path d="M11 4l-4 16" /><path d="M17 4l-4 16" /></svg> <span>PyTorch</span> </a> </li> </ul> <div id="btt-btn-container" class="fixed end-4 bottom-8 z-50 md:sticky md:end-auto md:float-end md:me-1 translate-y-14 opacity-0 transition duration-500"> <button data-button="back-to-top" class="group relative bg-background px-2 py-1 size-14 rounded-full shadow-xl md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg"> <span id="progress-indicator" class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"></span> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block rotate-90 md:hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span class="sr-only text-sm group-hover:text-accent md:not-sr-only"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 9l-4 -4" /><path d="M8 9l4 -4" /></svg> Haut de page </span> </button> </div> <script data-astro-rerun>
+  /** Scrolls the document to the top when
+   * the "Back to Top" button is clicked. */
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    // Attach click event handler for back-to-top button
+    backToTopBtn.addEventListener("click", () => {
+      document.body.scrollTop = 0; // For Safari
+      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    });
+
+    // Handle button visibility according to scroll position
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-14", !isVisible);
+        lastVisible = isVisible;
+      }
+    }
+
+    let ticking = false;
+    document.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+  backToTop();
+</script> <!-- <ShareLinks /> --> <!-- 
+    <hr class="my-6 border-dashed" /> --> <!-- Previous/Next Post Buttons --> <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">   </div> </main> <footer class="w-full max-w-none border-t border-border px-4 mt-auto"> <div class="flex flex-col items-center gap-3 py-6"> <!-- Réseaux : surtout utiles sur mobile, où le header ne les affiche pas --> <!-- <ul class="flex items-center gap-1" aria-label={t("nav.socials")}>
+      {
+        SOCIALS.map(social => (
+          <li>
+            <a
+              href={social.href}
+              class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground [&>svg]:size-[1.1rem] [&>svg]:stroke-[1.75]"
+              title={social.linkTitle}
+              aria-label={social.linkTitle}
+              {...(social.href.startsWith("http") && {
+                target: "_blank",
+                rel: "noopener noreferrer",
+              })}
+            >
+              <social.icon />
+            </a>
+          </li>
+        ))
+      }
+    </ul> --> <p class="flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted-foreground"> <span>© 2026 Franklin KN</span> <span aria-hidden="true">·</span> <a href="/rss.xml" class="transition-colors hover:text-foreground">RSS</a> </p> </div> </footer>  </body></html> <script data-astro-rerun>
+  /** Create a progress indicator
+   *  at the top */
+  function createProgressBar() {
+    // Create the main container div
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+
+    // Create the progress bar div
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    // Append the progress bar to the progress container
+    progressContainer.appendChild(progressBar);
+
+    // Append the progress container to the document body or any other desired parent element
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  /** Update the progress bar
+   *  when user scrolls */
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  /** Attaches links to headings in the document,
+   *  allowing sharing of sections easily */
+  function addHeadingLinks() {
+    // Uniquement les titres de l'article (pas le sommaire ni les listes)
+    const headings = Array.from(
+      document.querySelectorAll(
+        "#article h2[id], #article h3[id], #article h4[id], #article h5[id], #article h6[id]"
+      )
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  /** Attaches copy buttons to code blocks in the document,
+   * allowing users to copy code easily. */
+  function attachCopyButtons() {
+    const isEnglish = document.documentElement.lang === "en";
+    const copyButtonLabel = isEnglish ? "Copy" : "Copier";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      // Check if --file-name-offset custom property exists
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      // Determine the top positioning class
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      // wrap codebock with relative parent element
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      // visual feedback that task is completed
+      button.innerText = isEnglish ? "Copied" : "Copié";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Sommaire dynamique : surligne la section visible
+   *  pendant le défilement (scroll-spy). */
+  function setupTableOfContents() {
+    const links = Array.from(document.querySelectorAll("[data-toc-link]"));
+    if (!links.length) return;
+
+    const headings = links
+      .map(link => document.getElementById(link.getAttribute("data-toc-link")))
+      .filter(Boolean);
+
+    let activeId = null;
+    function setActive(id) {
+      if (id === activeId) return;
+      activeId = id;
+      for (const link of links) {
+        const isActive = link.getAttribute("data-toc-link") === id;
+        link.classList.toggle("toc-active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    }
+
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        let current = headings[0]?.id ?? null;
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top <= 120) {
+            current = heading.id;
+          } else {
+            break;
+          }
+        }
+        setActive(current);
+        ticking = false;
+      });
+    }
+
+    document.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+  setupTableOfContents();
+
+  /* Go to page start after page swap */
+  document.addEventListener("astro:after-swap", () =>
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
+  );
+</script>
