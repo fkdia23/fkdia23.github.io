@@ -1,0 +1,384 @@
+<!DOCTYPE html><html dir="ltr" lang="fr" class="scroll-smooth"> <head><meta charset="UTF-8"><!-- Couleurs du thème choisi par PUBLIC_THEME (src/utils/theme.ts) --><style data-theme-palette="ambre">:root,html[data-theme="light"]{--background:#faf9f6;--foreground:#1c1b19;--accent:#8a5e12;--muted:#efece4;--muted-foreground:#6b6a63;--border:#e3e0d7;--primary:#8a5e12;--primary-foreground:#faf9f6;--logo-badge:#8a5e12;--logo-mark:#faf9f6}html[data-theme="dark"]{--background:#18181b;--foreground:#e8e6e1;--accent:#d4a843;--muted:#27272a;--muted-foreground:#a1a09a;--border:#3a3a40;--primary:#d4a843;--primary-foreground:#18181b;--logo-badge:#d4a843;--logo-mark:#18181b}</style><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/favicon.ico?v=5d1f06f2" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5d1f06f2"><link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5d1f06f2"><link rel="canonical" href="https://fkdia23.github.io/posts/calculs-maritime-watch-a-la-main/"><meta name="generator" content="Astro v5.16.6"><!-- General Meta Tags --><title>Maritime Watch : le calcul à la main | Franklin KN</title><meta name="title" content="Maritime Watch : le calcul à la main | Franklin KN"><meta name="description" content="D'où viennent les 25 % d'erreur du modèle physique et les 14 % de la régression, calculés pas à pas sur de vrais navires.
+"><meta name="author" content="Franklin KANA NGUEDIA"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph (WhatsApp, LinkedIn, Facebook…) --><meta property="og:type" content="article"><meta property="og:site_name" content="Franklin KN"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Maritime Watch : le calcul à la main | Franklin KN"><meta property="og:description" content="D'où viennent les 25 % d'erreur du modèle physique et les 14 % de la régression, calculés pas à pas sur de vrais navires.
+"><meta property="og:url" content="https://fkdia23.github.io/posts/calculs-maritime-watch-a-la-main/"><meta property="og:image" content="https://fkdia23.github.io/posts/calculs-maritime-watch-a-la-main/og.jpg"><meta property="og:image:alt" content="Maritime Watch : le calcul à la main"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><!-- Article Published/Modified time --><meta property="article:published_time" content="2026-12-28T09:00:00.000Z"><!-- Twitter / X --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://fkdia23.github.io/posts/calculs-maritime-watch-a-la-main/"><meta name="twitter:title" content="Maritime Watch : le calcul à la main | Franklin KN"><meta name="twitter:description" content="D'où viennent les 25 % d'erreur du modèle physique et les 14 % de la régression, calculés pas à pas sur de vrais navires.
+"><meta name="twitter:image" content="https://fkdia23.github.io/posts/calculs-maritime-watch-a-la-main/og.jpg"><meta name="twitter:image:alt" content="Maritime Watch : le calcul à la main"><!-- Google JSON-LD Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Maritime Watch : le calcul à la main | Franklin KN","image":"https://fkdia23.github.io/posts/calculs-maritime-watch-a-la-main/og.jpg","datePublished":"2026-12-28T09:00:00.000Z","inLanguage":"fr","author":[{"@type":"Person","name":"Franklin KANA NGUEDIA","url":"https://www.linkedin.com/in/franklin-kana-nguedia"}]}</script><!-- Enable RSS feed auto-discovery  --><!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery --><link rel="alternate" type="application/rss+xml" title="Franklin KN" href="https://fkdia23.github.io/rss.xml"><meta name="theme-color" content=""><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.QW52Ox2j.js"></script><script src="/toggle-theme.js"></script><link rel="stylesheet" href="/_astro/_path_.BEoBqOWv.css">
+<style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media(prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}[data-astro-transition-scope]{animation:none!important}}
+:where([data-astro-image]){object-fit:var(--fit);object-position:var(--pos);height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}
+</style><style>[data-astro-transition-scope="astro-spgivpee-1"] { view-transition-name: maritime-watch-le-calcul-a-la-main; }@layer astro { ::view-transition-old(maritime-watch-le-calcul-a-la-main) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(maritime-watch-le-calcul-a-la-main) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(maritime-watch-le-calcul-a-la-main) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(maritime-watch-le-calcul-a-la-main) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-spgivpee-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-spgivpee-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body>  <!--
+  Header centré sur la colonne du contenu (comme sebastianraschka.com) :
+  1. [Franklin KN]  [réseaux]  |  [thème recherche archives]  [FR | EN]
+  2. [Posts  <tracks…>  Tags  À propos]
+  Quand les onglets dépassent, ils défilent : un fondu et une flèche signalent
+  ceux qui sont cachés (clic = défilement).
+  Mobile (< 640 px) : une seule ligne collante [Franklin KN  thème recherche ☰],
+  masquée quand on descend et réaffichée quand on remonte. Le bouton ☰ ouvre
+  un panneau avec les onglets, les archives, les réseaux et la langue.
+  Le bouton de thème reste unique : toggle-theme.js cible #theme-btn.
+--><header data-site-header class="site-header sticky top-0 z-40 border-b border-border bg-background sm:static"> <a id="skip-to-content" href="#main-content" class="absolute start-16 -top-full z-50 rounded-md bg-background px-3 py-2 text-accent shadow transition-all focus:top-4"> Aller au contenu </a> <div class="mx-auto max-w-app px-4 py-2 sm:pt-4 sm:pb-0"> <div class="flex items-center gap-x-2"> <a href="/" class="py-1 text-[1.45rem] leading-none font-normal tracking-[-0.03em] whitespace-nowrap sm:text-[1.625rem]" aria-label="Franklin KN, accueil"> Franklin<span class="text-accent"> KN</span> </a> <ul class="ms-2 hidden items-center gap-0.5 sm:flex" aria-label="Réseaux"> <li> <a href="https://github.com/fkdia23" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur GitHub" aria-label="Franklin KN sur GitHub" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg> </a> </li><li> <a href="https://www.linkedin.com/in/franklin-kana-nguedia" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur LinkedIn" aria-label="Franklin KN sur LinkedIn" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> </a> </li><li> <a href="https://huggingface.co/fknguedia" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur Hugging Face" aria-label="Franklin KN sur Hugging Face" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-hugging-face"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5.2 15.2a8 8 0 1 1 13.6 0" /><path d="M9 9.5v.01" /><path d="M15 9.5v.01" /><path d="M9.5 13a3 3 0 0 0 5 0" /><path d="M4 15.5c1 -1 2.5 -1 3.2 .2l1.3 2.3a1.7 1.7 0 0 1 -2.9 1.7l-2.1 -2.6a1.2 1.2 0 0 1 .5 -1.6z" /><path d="M20 15.5c-1 -1 -2.5 -1 -3.2 .2l-1.3 2.3a1.7 1.7 0 0 0 2.9 1.7l2.1 -2.6a1.2 1.2 0 0 0 -.5 -1.6z" /><path d="M9.5 19.6a8 8 0 0 0 5 0" /></svg> </a> </li><li> <a href="mailto:fknguedia@gmail.com" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Écrire à Franklin KN" aria-label="Écrire à Franklin KN"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-mail"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" /><path d="M3 7l9 6l9 -6" /></svg> </a> </li> </ul> <span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span> <div class="ms-auto flex items-center sm:ms-0 sm:gap-0.5"> <button id="theme-btn" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75] relative" title="Mode clair / sombre" aria-label="auto" aria-live="polite"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z" /><path d="M6.343 17.657l-1.414 1.414" /><path d="M6.343 6.343l-1.414 -1.414" /><path d="M17.657 6.343l1.414 -1.414" /><path d="M17.657 17.657l1.414 1.414" /><path d="M4 12h-2" /><path d="M12 4v-2" /><path d="M20 12h2" /><path d="M12 20v2" /></svg> </button> <a href="/search/" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" aria-label="Rechercher" title="Rechercher"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg> </a> <a href="/archives/" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75] max-sm:hidden" aria-label="Archives" title="Archives"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-archive"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> </a> <!-- Langue : la page équivalente dans l'autre langue --> <ul class="ms-1.5 hidden items-center rounded-md border border-border p-0.5 text-xs font-semibold sm:flex" aria-label="Langue"> <li> <span class="block rounded bg-muted px-1.5 py-0.5 text-foreground uppercase" aria-current="true" title="Français"> fr </span> </li><li> <a href="/en/posts/" hreflang="en" lang="en" title="English" class="block rounded px-1.5 py-0.5 text-muted-foreground uppercase transition-colors hover:text-foreground"> en </a> </li> </ul> <button type="button" data-menu-toggle class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75] -me-2 sm:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Ouvrir le menu" data-label-open="Ouvrir le menu" data-label-close="Fermer le menu"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon-open"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6h16" /><path d="M7 12h13" /><path d="M10 18h10" /></svg> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon-close hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg> </button> </div> </div> <div class="relative hidden sm:block"> <button type="button" data-nav-prev hidden class="absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&#38;>svg]:size-4 start-0" aria-label="Onglets précédents" title="Onglets précédents"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> </button> <nav id="nav-menu" aria-label="Navigation principale" class="nav-scroll -mx-1 mt-1 overflow-x-auto" data-nav-scroll> <ul class="flex w-max items-center gap-x-5 px-1 pt-1.5 pb-3 text-[0.95rem]"> <li> <a href="/posts/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground active-nav" aria-current="page"> Posts </a> </li><li> <a href="/knowledge/llm-from-scratch/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM From Scratch </a> </li><li> <a href="/knowledge/llm-reasoning/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM Reasoning </a> </li><li> <a href="/knowledge/llm-post-training/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> LLM Post-Training </a> </li><li> <a href="/tags/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> Tags </a> </li><li> <a href="/about/" class="font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"> À propos </a> </li> </ul> </nav> <button type="button" data-nav-next hidden class="absolute top-1 z-10 flex size-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground [&#38;>svg]:size-4 end-0" aria-label="Onglets suivants" title="Onglets suivants"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </button> </div> </div> <!-- Menu mobile : panneau sous la barre, fermé par ✕, Échap, le fond ou un lien --> <div id="mobile-menu" data-mobile-menu hidden class="sm:hidden"> <div data-menu-close class="mobile-menu-backdrop absolute inset-x-0 top-full h-svh bg-black/40" aria-hidden="true"></div> <div class="mobile-menu-panel absolute inset-x-0 top-full max-h-[calc(100svh-100%)] overflow-y-auto border-b border-border bg-background shadow-lg"> <nav aria-label="Navigation principale" class="px-2 pt-2"> <ul> <li> <a href="/posts/" class="flex min-h-12 items-center justify-between gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted border-accent bg-muted text-foreground" aria-current="page"> Posts <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-muted-foreground/60 rtl:rotate-180" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </li><li> <a href="/knowledge/llm-from-scratch/" class="flex min-h-12 items-center justify-between gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted border-transparent text-muted-foreground"> LLM From Scratch <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-muted-foreground/60 rtl:rotate-180" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </li><li> <a href="/knowledge/llm-reasoning/" class="flex min-h-12 items-center justify-between gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted border-transparent text-muted-foreground"> LLM Reasoning <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-muted-foreground/60 rtl:rotate-180" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </li><li> <a href="/knowledge/llm-post-training/" class="flex min-h-12 items-center justify-between gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted border-transparent text-muted-foreground"> LLM Post-Training <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-muted-foreground/60 rtl:rotate-180" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </li><li> <a href="/tags/" class="flex min-h-12 items-center justify-between gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted border-transparent text-muted-foreground"> Tags <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-muted-foreground/60 rtl:rotate-180" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </li><li> <a href="/about/" class="flex min-h-12 items-center justify-between gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted border-transparent text-muted-foreground"> À propos <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-muted-foreground/60 rtl:rotate-180" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg> </a> </li> <li class="mt-1 border-t border-border pt-1"> <a href="/archives/" class="flex min-h-12 items-center gap-3 rounded-md border-s-2 px-3 text-[1.05rem] font-medium transition-colors active:bg-muted [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75] border-transparent text-muted-foreground"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-archive"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><path d="M10 12l4 0" /></svg> Archives </a> </li> </ul> </nav> <div class="mt-2 flex items-center justify-between gap-4 border-t border-border px-3 py-3"> <ul class="flex items-center" aria-label="Réseaux"> <li> <a href="https://github.com/fkdia23" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur GitHub" aria-label="Franklin KN sur GitHub" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-github"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg> </a> </li><li> <a href="https://www.linkedin.com/in/franklin-kana-nguedia" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur LinkedIn" aria-label="Franklin KN sur LinkedIn" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 11v5" /><path d="M8 8v.01" /><path d="M12 16v-5" /><path d="M16 16v-3a2 2 0 1 0 -4 0" /><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z" /></svg> </a> </li><li> <a href="https://huggingface.co/fknguedia" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Franklin KN sur Hugging Face" aria-label="Franklin KN sur Hugging Face" target="_blank" rel="noopener noreferrer"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-hugging-face"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5.2 15.2a8 8 0 1 1 13.6 0" /><path d="M9 9.5v.01" /><path d="M15 9.5v.01" /><path d="M9.5 13a3 3 0 0 0 5 0" /><path d="M4 15.5c1 -1 2.5 -1 3.2 .2l1.3 2.3a1.7 1.7 0 0 1 -2.9 1.7l-2.1 -2.6a1.2 1.2 0 0 1 .5 -1.6z" /><path d="M20 15.5c-1 -1 -2.5 -1 -3.2 .2l-1.3 2.3a1.7 1.7 0 0 0 2.9 1.7l2.1 -2.6a1.2 1.2 0 0 0 -.5 -1.6z" /><path d="M9.5 19.6a8 8 0 0 0 5 0" /></svg> </a> </li><li> <a href="mailto:fknguedia@gmail.com" class="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted sm:size-8 [&#38;>svg]:size-[1.15rem] [&#38;>svg]:stroke-[1.75]" title="Écrire à Franklin KN" aria-label="Écrire à Franklin KN"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-mail"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" /><path d="M3 7l9 6l9 -6" /></svg> </a> </li> </ul> <ul class="flex items-center rounded-md border border-border p-0.5 text-sm font-semibold" aria-label="Langue"> <li> <span class="block rounded bg-muted px-3 py-1.5 text-foreground uppercase" aria-current="true" title="Français"> fr </span> </li><li> <a href="/en/posts/" hreflang="en" lang="en" title="English" class="block rounded px-3 py-1.5 text-muted-foreground uppercase transition-colors hover:text-foreground"> en </a> </li> </ul> </div> </div> </div> </header> <script type="module">function u(){const t=document.querySelector("[data-nav-scroll]");if(!t)return;const n=document.querySelector("[data-nav-prev]"),a=document.querySelector("[data-nav-next]"),d=()=>{const i=t.scrollWidth-t.clientWidth,e=t.scrollLeft>2,r=t.scrollLeft<i-2;t.dataset.fade=[e&&"left",r&&"right"].filter(Boolean).join(" "),n&&(n.hidden=!e),a&&(a.hidden=!r)},c=t.querySelector('[aria-current="page"]');c&&t.scrollWidth>t.clientWidth&&(t.scrollLeft=c.offsetLeft-(t.clientWidth-c.offsetWidth)/2),d();const s=new AbortController,{signal:o}=s,l=()=>Math.max(120,t.clientWidth*.6);n?.addEventListener("click",()=>t.scrollBy({left:-l(),behavior:"smooth"}),{signal:o}),a?.addEventListener("click",()=>t.scrollBy({left:l(),behavior:"smooth"}),{signal:o}),t.addEventListener("scroll",d,{passive:!0,signal:o}),window.addEventListener("resize",d,{passive:!0,signal:o}),document.addEventListener("astro:before-swap",()=>s.abort(),{once:!0,signal:o})}document.addEventListener("astro:page-load",u);function f(){const t=document.querySelector("[data-site-header]"),n=document.querySelector("[data-menu-toggle]"),a=document.querySelector("[data-mobile-menu]");if(!t||!n||!a)return;const d=window.matchMedia("(min-width: 640px)"),c=new AbortController,{signal:s}=c,o=(e,r=!0)=>{a.hidden=!e,n.setAttribute("aria-expanded",String(e)),n.setAttribute("aria-label",(e?n.dataset.labelClose:n.dataset.labelOpen)??""),n.querySelector(".menu-icon-open")?.classList.toggle("hidden",e),n.querySelector(".menu-icon-close")?.classList.toggle("hidden",!e),document.documentElement.classList.toggle("menu-open",e),t.removeAttribute("data-hidden"),!e&&r&&n.focus()};n.addEventListener("click",()=>o(n.getAttribute("aria-expanded")!=="true"),{signal:s}),a.addEventListener("click",e=>{e.target.closest("a, [data-menu-close]")&&o(!1,!1)},{signal:s}),document.addEventListener("keydown",e=>{e.key==="Escape"&&!a.hidden&&o(!1)},{signal:s}),d.addEventListener("change",e=>{e.matches&&o(!1,!1)},{signal:s});let l=window.scrollY;const i=()=>{const e=window.scrollY,r=e-l;if(d.matches||!a.hidden){l=e;return}Math.abs(r)<8||(t.toggleAttribute("data-hidden",r>0&&e>t.offsetHeight),l=e)};window.addEventListener("scroll",i,{passive:!0,signal:s}),document.addEventListener("astro:before-swap",()=>{c.abort(),document.documentElement.classList.remove("menu-open")},{once:!0,signal:s})}document.addEventListener("astro:page-load",f);</script> <div class="mx-auto flex w-full max-w-app items-center justify-start px-2"><a id="back-button" href="/" class="group inline-block hover:text-accent focus-outline mt-8 mb-2 flex hover:text-foreground/75"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 rtl:rotate-180"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg><span>Retour</span></a></div><script type="module">function o(){const t=document.querySelector("#back-button"),e=sessionStorage.getItem("backUrl");e&&t&&(t.href=e)}document.addEventListener("astro:page-load",o);o();</script> <main id="main-content" class="mx-auto w-full max-w-app px-4 pb-12" data-pagefind-body>  <figure class="overflow-hidden rounded-lg border border-border bg-muted"> <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" class="block aspect-video w-full"><defs><pattern id="cover-dots-calculs-maritime-watch-a-la-main" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.8" fill="var(--border)"></circle></pattern></defs><rect width="320" height="180" fill="var(--muted)"></rect><rect width="320" height="180" fill="url(#cover-dots-calculs-maritime-watch-a-la-main)"></rect><g stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.4"><line x1="226.5468017756939" y1="43.237559143453836" x2="275.3318651020527" y2="75.62974188942462"></line><line x1="249.0109432041645" y1="89.24301982950419" x2="275.3318651020527" y2="75.62974188942462"></line><line x1="295.2376301586628" y1="63.7360890135169" x2="275.3318651020527" y2="75.62974188942462"></line><line x1="285.1108174622059" y1="29.42354657780379" x2="275.3318651020527" y2="75.62974188942462"></line><line x1="266.62467139959335" y1="56.22800774220377" x2="275.3318651020527" y2="75.62974188942462"></line><line x1="285.22945392131805" y1="110.86636590119451" x2="275.3318651020527" y2="75.62974188942462"></line></g><circle cx="275.3318651020527" cy="75.62974188942462" r="7" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"></circle><circle cx="226.5468017756939" cy="43.237559143453836" r="3.5" fill="var(--background)" stroke="var(--accent)" stroke-width="1.6"></circle><circle cx="249.0109432041645" cy="89.24301982950419" r="3.5" fill="var(--background)" stroke="var(--accent)" stroke-width="1.6"></circle><circle cx="295.2376301586628" cy="63.7360890135169" r="3.5" fill="var(--background)" stroke="var(--accent)" stroke-width="1.6"></circle><circle cx="285.1108174622059" cy="29.42354657780379" r="3.5" fill="var(--background)" stroke="var(--accent)" stroke-width="1.6"></circle><circle cx="266.62467139959335" cy="56.22800774220377" r="3.5" fill="var(--background)" stroke="var(--accent)" stroke-width="1.6"></circle><circle cx="285.22945392131805" cy="110.86636590119451" r="3.5" fill="var(--background)" stroke="var(--accent)" stroke-width="1.6"></circle><text x="18" y="128" font-size="9" font-weight="700" letter-spacing="1.6" fill="var(--accent)">ARTICLE</text><text x="16" y="156" font-size="24" font-weight="700" fill="var(--foreground)">Article</text></svg> </figure>  <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:mt-8"> <a href="/posts/?categorie=article" class="font-semibold tracking-wide text-accent uppercase hover:underline"> Article </a>  </p> <h1 class="mt-3 inline-block text-[1.75rem] leading-[1.15] font-bold tracking-tight sm:text-[2.75rem] sm:leading-[1.12]" data-astro-transition-scope="astro-spgivpee-1"> Maritime Watch : le calcul à la main </h1> <p class="mt-4 text-[1.0625rem] leading-relaxed text-muted-foreground sm:text-xl"> D&#39;où viennent les 25 % d&#39;erreur du modèle physique et les 14 % de la régression, calculés pas à pas sur de vrais navires.
+ </p> <div class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1"> <div class="flex items-center opacity-80 gap-x-2"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-6 min-w-[1.375rem]"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M7 14h.013" /><path d="M10.01 14h.005" /><path d="M13.01 14h.005" /><path d="M16.015 14h.005" /><path d="M13.015 17h.005" /><path d="M7.01 17h.005" /><path d="M10.01 17h.005" /></svg>  <time class="text-sm sm:text-base" datetime="2026-12-28T09:00:00.000Z">28 déc. 2026</time> </div>  <span aria-hidden="true" class="text-muted-foreground">
+·
+</span> <span class="text-sm text-muted-foreground"> 5 min de lecture </span>  </div>   <details class="group mt-6 rounded-md border border-border bg-muted/30 px-4 py-3 min-[1340px]:hidden"> <summary class="cursor-pointer list-none text-sm font-semibold tracking-wide text-foreground uppercase select-none"> Sur cette page </summary> <div class="mt-3"> <nav aria-label="Sommaire" data-pagefind-ignore class="toc text-sm"><ul class="space-y-1 border-s border-border"><li style="--toc-indent:0rem"><a href="#le-co-dun-navire" data-toc-link="le-co-dun-navire" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Le CO₂ d’un navire</a></li><li style="--toc-indent:0rem"><a href="#la-valeur-déclarée" data-toc-link="la-valeur-déclarée" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">La valeur déclarée</a></li><li style="--toc-indent:0rem"><a href="#lerreur" data-toc-link="lerreur" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">L’erreur</a></li><li style="--toc-indent:0rem"><a href="#apprendre-une-droite-sur-cinq-navires" data-toc-link="apprendre-une-droite-sur-cinq-navires" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Apprendre une droite sur cinq navires</a></li><li style="--toc-indent:0rem"><a href="#passer-à-173-navires" data-toc-link="passer-à-173-navires" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Passer à 173 navires</a></li><li style="--toc-indent:0rem"><a href="#limites" data-toc-link="limites" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Limites</a></li></ul></nav> </div> </details> <div class="relative"> <article id="article" class="app-prose mx-auto mt-8 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"> <p>La fiche donne deux erreurs médianes : 25 % pour le modèle physique, 14 % pour une régression. Voici d’où elles viennent. Les positions AIS couvrent 24 h, jusqu’au 18 décembre 2026, et les émissions déclarées sont celles de 2025 dans <a href="https://mrv.emsa.europa.eu/">EU THETIS-MRV</a>.</p>
+<p><a href="/assets/docs/Calcul_Maritime_Watch.pdf">Télécharger le calcul complet en PDF (3 pages)</a></p>
+<h2 id="le-co-dun-navire">Le CO₂ d’un navire</h2>
+<p>Le modèle connaît la longueur <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span>, la largeur <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span> et la vitesse <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span>. Il en tire la puissance du moteur principal et celle des auxiliaires :</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><msub><mi>k</mi><mi>p</mi></msub><mi>L</mi><mi>B</mi><mspace width="2em"></mspace><msub><mi>P</mi><mrow><mi>a</mi><mi>u</mi><mi>x</mi></mrow></msub><mo>=</mo><msub><mi>k</mi><mi>a</mi></msub><mi>L</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">P_{max} = k_p L B \qquad P_{aux} = k_a L B</annotation></semantics></math></span>
+<p>La part <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span> du moteur principal utilisée varie avec le cube de la vitesse :</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>λ</mi><mo>=</mo><mi>min</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mn>1</mn><mo separator="true">,</mo><msup><mrow><mo fence="true">(</mo><mfrac><mi>v</mi><msub><mi>v</mi><mi>c</mi></msub></mfrac><mo fence="true">)</mo></mrow><mn>3</mn></msup><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda = \min\left(1, \left(\frac{v}{v_c}\right)^3\right)</annotation></semantics></math></span>
+<p>Puis viennent le carburant <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span>, en tonnes par heure, et l’intensité <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi></mrow><annotation encoding="application/x-tex">I</annotation></semantics></math></span>, en kilos de CO₂ par mille :</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mn>190</mn><mtext> </mtext><msub><mi>P</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mtext> </mtext><mi>λ</mi><mo>+</mo><mn>220</mn><mtext> </mtext><msub><mi>P</mi><mrow><mi>a</mi><mi>u</mi><mi>x</mi></mrow></msub></mrow><msup><mn>10</mn><mn>6</mn></msup></mfrac><mspace width="2em"></mspace><mi>I</mi><mo>=</mo><mfrac><mrow><mn>1000</mn><mo>×</mo><mn>3,206</mn><mtext> </mtext><mi>C</mi></mrow><mi>v</mi></mfrac></mrow><annotation encoding="application/x-tex">C = \frac{190\,P_{max}\,\lambda + 220\,P_{aux}}{10^6} \qquad I = \frac{1000 \times 3{,}206\,C}{v}</annotation></semantics></math></span>
+<p>Pour un cargo, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">k_p</annotation></semantics></math></span> vaut 2,2 kW/m², <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">k_a</annotation></semantics></math></span> 0,11 kW/m² et <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">v_c</annotation></semantics></math></span> 14 nœuds. Prenons un cargo de 111 × 14 m, que j’appelle F, à 11,16 nœuds de moyenne. <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">P_{max}</annotation></semantics></math></span> vaut 3 418,8 kW, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>a</mi><mi>u</mi><mi>x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">P_{aux}</annotation></semantics></math></span> 170,9 kW et <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span> 0,5065, donc <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">C_F</annotation></semantics></math></span> = 0,3666 t/h. Ramené au mille, cela donne :</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>I</mi><mi>F</mi></msub><mo>=</mo><mfrac><mrow><mn>1000</mn><mo>×</mo><mn>3,206</mn><mo>×</mo><mn>0,3666</mn></mrow><mn>11,16</mn></mfrac><mo>=</mo><mn>105,3</mn><mtext> kg/mille</mtext></mrow><annotation encoding="application/x-tex">I_F = \frac{1000 \times 3{,}206 \times 0{,}3666}{11{,}16} = 105{,}3 \text{ kg/mille}</annotation></semantics></math></span>
+<p>L’application trouve 106,9 kg/mille, car elle refait le calcul entre deux positions successives au lieu de partir d’une vitesse moyenne.</p>
+<h2 id="la-valeur-déclarée">La valeur déclarée</h2>
+<p>THETIS-MRV publie le CO₂ de l’année <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span>, celui émis dans les ports <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi>p</mi><mi>o</mi><mi>r</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M_{port}</annotation></semantics></math></span> et l’intensité totale <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mrow><mi>p</mi><mi>u</mi><mi>b</mi></mrow></msub></mrow><annotation encoding="application/x-tex">I_{pub}</annotation></semantics></math></span>. On en tire d’abord la distance <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span> :</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>D</mi><mi>F</mi></msub><mo>=</mo><mfrac><mrow><mn>1000</mn><mtext> </mtext><mi>M</mi></mrow><msub><mi>I</mi><mrow><mi>p</mi><mi>u</mi><mi>b</mi></mrow></msub></mfrac><mo>=</mo><mfrac><mrow><mn>1000</mn><mo>×</mo><mn>3</mn><mtext> </mtext><mn>502</mn></mrow><mn>95,48</mn></mfrac><mo>=</mo><mn>36</mn><mtext> </mtext><mn>678</mn><mtext> milles</mtext></mrow><annotation encoding="application/x-tex">D_F = \frac{1000\,M}{I_{pub}} = \frac{1000 \times 3\,502}{95{,}48} = 36\,678 \text{ milles}</annotation></semantics></math></span>
+<p>L’intensité en mer <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span> s’obtient en retirant les ports, soit 219 t sur 3 502 pour F :</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mi>F</mi></msub><mo>=</mo><mfrac><mrow><mn>1000</mn><mo>×</mo><mo stretchy="false">(</mo><mn>3</mn><mtext> </mtext><mn>502</mn><mo>−</mo><mn>219</mn><mo stretchy="false">)</mo></mrow><mrow><mn>36</mn><mtext> </mtext><mn>678</mn></mrow></mfrac><mo>=</mo><mn>89,5</mn><mtext> kg/mille</mtext></mrow><annotation encoding="application/x-tex">y_F = \frac{1000 \times (3\,502 - 219)}{36\,678} = 89{,}5 \text{ kg/mille}</annotation></semantics></math></span>
+<h2 id="lerreur">L’erreur</h2>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>e</mi><mi>F</mi></msub><mo>=</mo><mfrac><mn>105,3</mn><mn>89,5</mn></mfrac><mo>−</mo><mn>1</mn><mo>=</mo><mo>+</mo><mn>17,7</mn><mtext> </mtext><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">e_F = \frac{105{,}3}{89{,}5} - 1 = +17{,}7\,\%</annotation></semantics></math></span>
+<p>Le même calcul est fait pour les 173 navires, avec l’intensité trouvée par l’application. La médiane de <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>e</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|e|</annotation></semantics></math></span> est de 25 %, celle de <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span> de +18 % : le modèle est le plus souvent trop haut.</p>
+<h2 id="apprendre-une-droite-sur-cinq-navires">Apprendre une droite sur cinq navires</h2>
+<p>Les coefficients du modèle physique sont fixés d’avance. On peut aussi les apprendre. Je suppose que l’intensité suit une puissance de la surface <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mi>L</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">S = LB</annotation></semantics></math></span>, ce qui devient une droite avec le logarithme :</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><msup><mi>e</mi><mi>a</mi></msup><msup><mi>S</mi><mi>b</mi></msup><mtext>  </mtext><mo>⟺</mo><mtext>  </mtext><mi>ln</mi><mo>⁡</mo><mtext> </mtext><mi>y</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mi>ln</mi><mo>⁡</mo><mtext> </mtext><mi>S</mi></mrow><annotation encoding="application/x-tex">y = e^a S^b \iff \ln\, y = a + b \ln\, S</annotation></semantics></math></span>
+<p>Minimiser la somme des carrés des écarts donne, avec <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>ln</mi><mo>⁡</mo><mtext> </mtext><mi>S</mi></mrow><annotation encoding="application/x-tex">x = \ln\, S</annotation></semantics></math></span> et <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>ln</mi><mo>⁡</mo><mtext> </mtext><mi>y</mi></mrow><annotation encoding="application/x-tex">z = \ln\, y</annotation></semantics></math></span> :</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>b</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>ˉ</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>z</mi><mo>ˉ</mo></mover><mo stretchy="false">)</mo></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>ˉ</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac><mspace width="2em"></mspace><mi>a</mi><mo>=</mo><mover accent="true"><mi>z</mi><mo>ˉ</mo></mover><mo>−</mo><mi>b</mi><mtext> </mtext><mover accent="true"><mi>x</mi><mo>ˉ</mo></mover></mrow><annotation encoding="application/x-tex">b = \frac{\sum_i (x_i - \bar{x})(z_i - \bar{z})}{\sum_i (x_i - \bar{x})^2} \qquad a = \bar{z} - b\,\bar{x}</annotation></semantics></math></span>
+<p>Les cinq navires sont pris à intervalles réguliers parmi les 73 cargos de l’échantillon, classés par surface.</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">def</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic"> droite</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">(</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA">surfaces</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#FF9800;--shiki-dark:#7FDBCA"> declares</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">)</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">:</span></span>
+<span class="line"><span style="--shiki-light:#C2C3C5;--shiki-dark:#D9F5DD">    """</span><span style="--shiki-light:#C2C3C5;--shiki-dark:#ECC48D">Moindres carrés sur ln y = a + b ln S.</span><span style="--shiki-light:#C2C3C5;--shiki-dark:#D9F5DD">"""</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    x</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> y </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD"> [</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">log</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">s</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic"> for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> s </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> surfaces</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD"> [</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6">log</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">d</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic"> for</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> d </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> declares</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D9F5DD">]</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    mx</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> my </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> mean</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">x</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">),</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B2CCD6"> mean</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">y</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    b </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478"> sum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">(i </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">-</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> mx) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> (j </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">-</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> my) </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">for</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> i</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> j </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478"> zip</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">x</span><span style="--shiki-light:#212121;--shiki-dark:#D9F5DD">,</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> y</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">))</span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA"> /</span><span style="--shiki-light:#6F42C1;--shiki-dark:#C5E478"> sum</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">(</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF">(i </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">-</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> mx) </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">**</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic"> for</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> i </span><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">in</span><span style="--shiki-light:#212121;--shiki-dark:#82AAFF"> x</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">)</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-light-font-style:inherit;--shiki-dark:#C792EA;--shiki-dark-font-style:italic">    return</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> my </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">-</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> b </span><span style="--shiki-light:#D32F2F;--shiki-dark:#C792EA">*</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> mx</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> b</span></span></code></pre>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>a = -3.520, b = 1.092</span></span>
+<span class="line"><span>A : déclaré  57.5, modèle  77.3 (+34.4%), droite  65.4 (+13.8%)</span></span>
+<span class="line"><span>B : déclaré  81.4, modèle 114.1 (+40.2%), droite  80.6 (-1.0%)</span></span>
+<span class="line"><span>C : déclaré 102.4, modèle 113.0 (+10.4%), droite  93.2 (-9.0%)</span></span>
+<span class="line"><span>D : déclaré 127.1, modèle  89.2 (-29.8%), droite 110.7 (-12.9%)</span></span>
+<span class="line"><span>E : déclaré 151.8, modèle 187.1 (+23.3%), droite 170.0 (+12.0%)</span></span>
+<span class="line"><span>médiane de |e| : 29.8% puis 12.0%</span></span></code></pre>
+<p>Ces cinq navires ont servi à l’ajustement, donc la baisse était attendue. Le navire F, lui, n’a pas été utilisé :</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="text"><code><span class="line"><span>droite : 90.3 kg/mille, erreur +0.9%</span></span></code></pre>
+<p>Le résultat est flatteur. Pour un autre cargo, la droite fait moins bien que le modèle physique : −27 % contre −20 %. Sur les 68 cargos restants, l’erreur médiane est de 11 % avec la droite et de 18 % avec le modèle physique.</p>
+<h2 id="passer-à-173-navires">Passer à 173 navires</h2>
+<p>La régression complète ajoute la vitesse et le type de navire <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span>. Une petite pénalité sur les effets de type <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\gamma_t</annotation></semantics></math></span> évite d’apprendre par cœur les types rares.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>ln</mi><mo>⁡</mo><mtext> </mtext><mi>y</mi><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>ln</mi><mo>⁡</mo><mtext> </mtext><mi>S</mi><mo>−</mo><mn>8</mn><mo stretchy="false">)</mo><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>ln</mi><mo>⁡</mo><mtext> </mtext><mi>v</mi><mo>−</mo><mn>2,5</mn><mo stretchy="false">)</mo><mo>+</mo><msub><mi>γ</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\ln\, y = \beta_0 + \beta_1 (\ln\, S - 8) + \beta_2 (\ln\, v - 2{,}5) + \gamma_t</annotation></semantics></math></span>
+<p>Avec <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>1</mn></msub><mo>=</mo><mn>0,75</mn></mrow><annotation encoding="application/x-tex">\beta_1 = 0{,}75</annotation></semantics></math></span>, un navire dont la surface est 10 % plus grande émet environ 7 % de plus par mille, à vitesse et type égaux.</p>
+<p>Pour l’évaluer, les navires sont répartis en cinq groupes : quatre servent à apprendre, le cinquième à mesurer l’erreur, à tour de rôle. Le tout est refait 40 fois.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Méthode</th><th align="right">Erreur médiane</th><th align="right">Intervalle à 95 %</th><th align="right">Biais</th><th align="right">À moins de 30 %</th></tr></thead><tbody><tr><td>Modèle physique</td><td align="right">25 %</td><td align="right">21 à 30 %</td><td align="right">+18 %</td><td align="right">59 %</td></tr><tr><td>Médiane du type</td><td align="right">21 %</td><td align="right">18 à 25 %</td><td align="right">0 %</td><td align="right">67 %</td></tr><tr><td>Régression</td><td align="right">14 %</td><td align="right">11 à 16 %</td><td align="right">−1 %</td><td align="right">84 %</td></tr></tbody></table>
+<h2 id="limites">Limites</h2>
+<p>Il n’y a qu’une journée d’AIS, en Baltique, et la vitesse de ce jour est comparée à une moyenne annuelle. Aucun navire offshore ne figure dans l’échantillon. La régression n’est pas encore dans l’application.</p>
+<p>Le script est dans <code>calculs/maritime_main.py</code>. Il se lance avec Python seul et refait le navire F et la droite. Le PDF arrondit <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span> et <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span> avant de continuer, d’où des écarts de 0,1 avec cette page. Les résultats sur 68 et 173 navires viennent de la validation complète du projet.</p>
+<p><a href="/posts/maritime-watch-empreinte-navires/">Revenir à la fiche</a> · <a href="/posts/calculs-maritime-watch-empreinte-navires/">Les autres calculs</a></p> </article>  <aside class="absolute start-full top-0 hidden h-full ps-8 min-[1340px]:block"> <div class="sticky top-20 w-56"> <nav aria-label="Sommaire" data-pagefind-ignore class="toc text-sm"><h2 class="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Sur cette page</h2><ul class="space-y-1 border-s border-border"><li style="--toc-indent:0rem"><a href="#le-co-dun-navire" data-toc-link="le-co-dun-navire" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Le CO₂ d’un navire</a></li><li style="--toc-indent:0rem"><a href="#la-valeur-déclarée" data-toc-link="la-valeur-déclarée" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">La valeur déclarée</a></li><li style="--toc-indent:0rem"><a href="#lerreur" data-toc-link="lerreur" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">L’erreur</a></li><li style="--toc-indent:0rem"><a href="#apprendre-une-droite-sur-cinq-navires" data-toc-link="apprendre-une-droite-sur-cinq-navires" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Apprendre une droite sur cinq navires</a></li><li style="--toc-indent:0rem"><a href="#passer-à-173-navires" data-toc-link="passer-à-173-navires" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Passer à 173 navires</a></li><li style="--toc-indent:0rem"><a href="#limites" data-toc-link="limites" class="-ms-px block border-s border-transparent py-1 ps-[calc(0.75rem+var(--toc-indent))] text-muted-foreground transition-colors hover:text-foreground">Limites</a></li></ul></nav> </div> </aside> </div> <hr class="my-8 border-border"> <a href="https://github.com/fkdia23" target="_blank" rel="noopener noreferrer" class="flex justify-baseline gap-1.5 opacity-80 hover:text-accent sm:hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg><span>code source</span></a> <ul class="mt-4 mb-8 sm:my-8">  </ul> <div id="btt-btn-container" class="fixed end-4 bottom-8 z-50 md:sticky md:end-auto md:float-end md:me-1 translate-y-14 opacity-0 transition duration-500"> <button data-button="back-to-top" class="group relative bg-background px-2 py-1 size-14 rounded-full shadow-xl md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg"> <span id="progress-indicator" class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"></span> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block rotate-90 md:hidden"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg> <span class="sr-only text-sm group-hover:text-accent md:not-sr-only"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block size-4"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 9l-4 -4" /><path d="M8 9l4 -4" /></svg> Haut de page </span> </button> </div> <script data-astro-rerun>
+  /** Scrolls the document to the top when
+   * the "Back to Top" button is clicked. */
+  function backToTop() {
+    const rootElement = document.documentElement;
+    const btnContainer = document.querySelector("#btt-btn-container");
+    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
+    const progressIndicator = document.querySelector("#progress-indicator");
+
+    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
+      return;
+
+    // Attach click event handler for back-to-top button
+    backToTopBtn.addEventListener("click", () => {
+      document.body.scrollTop = 0; // For Safari
+      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    });
+
+    // Handle button visibility according to scroll position
+    let lastVisible = null;
+    function handleScroll() {
+      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
+      const scrollTop = rootElement.scrollTop;
+      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+
+      progressIndicator.style.setProperty(
+        "background-image",
+        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
+      );
+
+      const isVisible = scrollTop / scrollTotal > 0.3;
+
+      if (isVisible !== lastVisible) {
+        btnContainer.classList.toggle("opacity-100", isVisible);
+        btnContainer.classList.toggle("translate-y-0", isVisible);
+        btnContainer.classList.toggle("opacity-0", !isVisible);
+        btnContainer.classList.toggle("translate-y-14", !isVisible);
+        lastVisible = isVisible;
+      }
+    }
+
+    let ticking = false;
+    document.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+  backToTop();
+</script> <!-- <ShareLinks /> --> <!-- 
+    <hr class="my-6 border-dashed" /> --> <!-- Previous/Next Post Buttons --> <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">   </div> </main> <footer class="w-full max-w-none border-t border-border px-4 mt-auto"> <div class="flex flex-col items-center gap-3 py-6"> <!-- Réseaux : surtout utiles sur mobile, où le header ne les affiche pas --> <!-- <ul class="flex items-center gap-1" aria-label={t("nav.socials")}>
+      {
+        SOCIALS.map(social => (
+          <li>
+            <a
+              href={social.href}
+              class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground [&>svg]:size-[1.1rem] [&>svg]:stroke-[1.75]"
+              title={social.linkTitle}
+              aria-label={social.linkTitle}
+              {...(social.href.startsWith("http") && {
+                target: "_blank",
+                rel: "noopener noreferrer",
+              })}
+            >
+              <social.icon />
+            </a>
+          </li>
+        ))
+      }
+    </ul> --> <p class="flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted-foreground"> <span>© 2026 Franklin KN</span> <span aria-hidden="true">·</span> <a href="/rss.xml" class="transition-colors hover:text-foreground">RSS</a> </p> </div> </footer>  </body></html> <script data-astro-rerun>
+  /** Create a progress indicator
+   *  at the top */
+  function createProgressBar() {
+    // Create the main container div
+    const progressContainer = document.createElement("div");
+    progressContainer.className =
+      "progress-container fixed top-0 z-50 h-1 w-full bg-background";
+
+    // Create the progress bar div
+    const progressBar = document.createElement("div");
+    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.id = "myBar";
+
+    // Append the progress bar to the progress container
+    progressContainer.appendChild(progressBar);
+
+    // Append the progress container to the document body or any other desired parent element
+    document.body.appendChild(progressContainer);
+  }
+  createProgressBar();
+
+  /** Update the progress bar
+   *  when user scrolls */
+  function updateScrollProgress() {
+    document.addEventListener("scroll", () => {
+      const winScroll =
+        document.body.scrollTop || document.documentElement.scrollTop;
+      const height =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      if (document) {
+        const myBar = document.getElementById("myBar");
+        if (myBar) {
+          myBar.style.width = scrolled + "%";
+        }
+      }
+    });
+  }
+  updateScrollProgress();
+
+  /** Attaches links to headings in the document,
+   *  allowing sharing of sections easily */
+  function addHeadingLinks() {
+    // Uniquement les titres de l'article (pas le sommaire ni les listes)
+    const headings = Array.from(
+      document.querySelectorAll(
+        "#article h2[id], #article h3[id], #article h4[id], #article h5[id], #article h6[id]"
+      )
+    );
+    for (const heading of headings) {
+      heading.classList.add("group");
+      const link = document.createElement("a");
+      link.className =
+        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
+      link.href = "#" + heading.id;
+
+      const span = document.createElement("span");
+      span.ariaHidden = "true";
+      span.innerText = "#";
+      link.appendChild(span);
+      heading.appendChild(link);
+    }
+  }
+  addHeadingLinks();
+
+  /** Attaches copy buttons to code blocks in the document,
+   * allowing users to copy code easily. */
+  function attachCopyButtons() {
+    const isEnglish = document.documentElement.lang === "en";
+    const copyButtonLabel = isEnglish ? "Copy" : "Copier";
+    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+
+    for (const codeBlock of codeBlocks) {
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+
+      // Check if --file-name-offset custom property exists
+      const computedStyle = getComputedStyle(codeBlock);
+      const hasFileNameOffset =
+        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+
+      // Determine the top positioning class
+      const topClass = hasFileNameOffset
+        ? "top-(--file-name-offset)"
+        : "-top-3";
+
+      const copyButton = document.createElement("button");
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.innerHTML = copyButtonLabel;
+      codeBlock.setAttribute("tabindex", "0");
+      codeBlock.appendChild(copyButton);
+
+      // wrap codebock with relative parent element
+      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.appendChild(codeBlock);
+
+      copyButton.addEventListener("click", async () => {
+        await copyCode(codeBlock, copyButton);
+      });
+    }
+
+    async function copyCode(block, button) {
+      const code = block.querySelector("code");
+      const text = code?.innerText;
+
+      await navigator.clipboard.writeText(text ?? "");
+
+      // visual feedback that task is completed
+      button.innerText = isEnglish ? "Copied" : "Copié";
+
+      setTimeout(() => {
+        button.innerText = copyButtonLabel;
+      }, 700);
+    }
+  }
+  attachCopyButtons();
+
+  /** Sommaire dynamique : surligne la section visible
+   *  pendant le défilement (scroll-spy). */
+  function setupTableOfContents() {
+    const links = Array.from(document.querySelectorAll("[data-toc-link]"));
+    if (!links.length) return;
+
+    const headings = links
+      .map(link => document.getElementById(link.getAttribute("data-toc-link")))
+      .filter(Boolean);
+
+    let activeId = null;
+    function setActive(id) {
+      if (id === activeId) return;
+      activeId = id;
+      for (const link of links) {
+        const isActive = link.getAttribute("data-toc-link") === id;
+        link.classList.toggle("toc-active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    }
+
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        let current = headings[0]?.id ?? null;
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top <= 120) {
+            current = heading.id;
+          } else {
+            break;
+          }
+        }
+        setActive(current);
+        ticking = false;
+      });
+    }
+
+    document.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+  setupTableOfContents();
+
+  /* Go to page start after page swap */
+  document.addEventListener("astro:after-swap", () =>
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
+  );
+</script>
